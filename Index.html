@@ -1,0 +1,2437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Transit Hub - Full</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* =========================================
+           PRESENTATION WRAPPER STYLE
+           ========================================= */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #f4f7fa; 
+            color: #1e293b;
+            margin: 0;
+            padding: 50px 20px;
+        }
+
+        .header-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header-section h1 {
+            font-size: 2.8rem;
+            color: #1e3a8a;
+            margin: 0 0 10px 0;
+            font-weight: 800;
+        }
+
+        .header-section p {
+            color: #64748b;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        /* =========================================
+           TAB BUTTONS (PARTISI CUSTOMER / DRIVER)
+           ========================================= */
+        .tab-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 16px 35px;
+            border-radius: 16px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border: 3px solid transparent;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            background: white;
+            color: #64748b;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(0,0,0,0.1);
+        }
+
+        .tab-btn.active.cust {
+            background: #1e3a8a;
+            color: white;
+            border-color: #1e3a8a;
+            box-shadow: 0 15px 30px rgba(30, 58, 138, 0.3);
+        }
+
+        .tab-btn.active.driver {
+            background: #00b4d8;
+            color: white;
+            border-color: #00b4d8;
+            box-shadow: 0 15px 30px rgba(0, 180, 216, 0.3);
+        }
+
+        /* =========================================
+           SHOWCASE CONTAINER (BERJEJER KE SAMPING & WRAP KE BAWAH)
+           ========================================= */
+        .view-section {
+            display: none; 
+            flex-direction: row; 
+            flex-wrap: wrap; 
+            justify-content: center;
+            align-items: flex-start;
+            gap: 50px; 
+            padding-bottom: 60px;
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        .view-section.active {
+            display: flex; 
+        }
+
+        .phone-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 375px; /* Mengunci lebar per item agar rapi berjajar */
+        }
+
+        .partition-header {
+            text-align: center;
+            margin-bottom: 25px;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 20px;
+            border: 2px solid #e2e8f0;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.02);
+            width: 100%;
+        }
+
+        .partition-header h2 {
+            font-size: 0.95rem;
+            font-weight: 800;
+            color: #475569;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin: 0 0 5px 0;
+        }
+
+        .partition-header p {
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .phone-mockup {
+            width: 375px;
+            height: 812px;
+            border: 14px solid #0f172a; 
+            border-radius: 45px;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 30px 60px -12px rgba(0,0,0,0.25);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            flex-shrink: 0;
+        }
+
+        .phone-mockup:hover {
+            transform: translateY(-10px);
+        }
+
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: 28px;
+            background: #0f172a;
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+            z-index: 10;
+        }
+
+        .phone-mockup iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: white;
+            border-radius: 30px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <h1>Smart Transit Hub</h1>
+        <p>by eses twentifor</p>
+    </div>
+
+    <div class="tab-container">
+        <button id="btn-cust" class="tab-btn active cust" onclick="switchMainTab('customer')">
+            <i class="fa-solid fa-users"></i> Tampilan Customer / Admin
+        </button>
+        <button id="btn-driver" class="tab-btn driver" onclick="switchMainTab('driver')">
+            <i class="fa-solid fa-car-side"></i> Tampilan Driver
+        </button>
+    </div>
+
+    <div id="view-customer" class="view-section active">
+        
+        <div class="phone-container">
+            <div class="partition-header">
+                <h2>Customer / Admin App</h2>
+                <p style="color: #1d4ed8;">1. Layar Login (Interaktif)</p>
+            </div>
+            <div class="phone-mockup"><div class="phone-notch"></div><iframe id="frame-c1"></iframe></div>
+        </div>
+
+        <div class="phone-container">
+            <div class="partition-header">
+                <h2>Customer / Admin App</h2>
+                <p style="color: #1d4ed8;">2. Dashboard & AI Camera</p>
+            </div>
+            <div class="phone-mockup"><div class="phone-notch"></div><iframe id="frame-c2"></iframe></div>
+        </div>
+
+        <div class="phone-container">
+            <div class="partition-header">
+                <h2>Customer / Admin App</h2>
+                <p style="color: #1d4ed8;">3. Pemetaan & Radar GIS</p>
+            </div>
+            <div class="phone-mockup"><div class="phone-notch"></div><iframe id="frame-c3"></iframe></div>
+        </div>
+
+        <div class="phone-container">
+            <div class="partition-header">
+                <h2>Customer / Admin App</h2>
+                <p style="color: #1d4ed8;">4. Grafik Laporan Data</p>
+            </div>
+            <div class="phone-mockup"><div class="phone-notch"></div><iframe id="frame-c4"></iframe></div>
+        </div>
+
+        <div class="phone-container">
+            <div class="partition-header">
+                <h2>Customer / Admin App</h2>
+                <p style="color: #1d4ed8;">5. Profil & Pengaturan</p>
+            </div>
+            <div class="phone-mockup"><div class="phone-notch"></div><iframe id="frame-c5"></iframe></div>
+        </div>
+
+    </div>
+
+    <div id="view-driver" class="view-section">
+        
+        <div class="phone-container">
+            <div class="partition-header">
+                <h2 style="color: #06d6a0;">Driver App</h2>
+                <p style="color: #059669;">1. Login & SOS (Interaktif)</p>
+            </div>
+            <div class="phone-mockup"><div class="phone-notch"></div><iframe id="frame-d1"></iframe></div>
+        </div>
+
+        <div class="phone-container">
+            <div class="partition-header">
+                <h2 style="color: #06d6a0;">Driver App</h2>
+                <p style="color: #059669;">2. Live AI Demand (Beranda)</p>
+            </div>
+            <div class="phone-mockup"><div class="phone-notch"></div><iframe id="frame-d2"></iframe></div>
+        </div>
+
+        <div class="phone-container">
+            <div class="partition-header">
+                <h2 style="color: #06d6a0;">Driver App</h2>
+                <p style="color: #059669;">3. Radar Penumpang & Navigasi</p>
+            </div>
+            <div class="phone-mockup"><div class="phone-notch"></div><iframe id="frame-d3"></iframe></div>
+        </div>
+
+        <div class="phone-container">
+            <div class="partition-header">
+                <h2 style="color: #06d6a0;">Driver App</h2>
+                <p style="color: #059669;">4. Profil & Manajemen</p>
+            </div>
+            <div class="phone-mockup"><div class="phone-notch"></div><iframe id="frame-d4"></iframe></div>
+        </div>
+
+    </div>
+
+    <textarea id="code-user" style="display: none;">
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Transit Hub - User Dashboard</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* =========================================
+           SMART TRANSIT HUB - VARIABLES
+           ========================================= */
+        :root {
+            --bg-body: #fafcff;
+            --bg-card: #ffffff;
+            --primary-cyan: #00b4d8; 
+            --primary-blue-kti: #00AED6;
+            --text-dark: #1E293B;
+            --text-muted: #64748B;
+            --border-light: #e2e8f0;
+            --accent-red: #ef233c;
+            --accent-yellow: #ffb703;
+            --accent-green: #06d6a0;
+            --driver-dark: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background-color: var(--bg-body); color: var(--text-dark); min-height: 100vh; overflow-x: hidden; }
+
+        /* =========================================
+           LOGIN SCREEN
+           ========================================= */
+        #login-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: #FFFFFF; z-index: 9999; padding: 30px; transition: opacity 0.5s ease; font-family: 'Inter', sans-serif; }
+        .login-logo { width: 90px; height: 90px; background: var(--primary-blue-kti); border-radius: 28px; display: flex; align-items: center; justify-content: center; color: white; margin-bottom: 25px; box-shadow: 0 10px 25px rgba(0,174,214,0.3); }
+        .login-title { font-size: 28px; font-weight: 800; color: #1c1c1c; margin-bottom: 8px; letter-spacing: -0.03em;}
+        .login-title span { color: var(--primary-blue-kti); }
+        .login-subtitle { font-size: 15px; color: #64748B; margin-bottom: 45px; text-align: center; max-width: 280px; line-height: 1.5; font-weight: 500;}
+
+        .input-group { width: 100%; max-width: 360px; margin-bottom: 20px; position: relative; }
+        .input-group label { display: block; font-size: 13px; font-weight: 700; color: #475569; margin-bottom: 8px; margin-left: 4px; text-align: left; }
+        .input-group input { width: 100%; padding: 16px 18px 16px 50px; border-radius: 16px; border: 1.5px solid #E2E8F0; background: #FFFFFF; font-size: 15px; font-weight: 600; color: #1E293B; outline: none; transition: 0.25s; }
+        .input-group input:focus { border-color: var(--primary-blue-kti); box-shadow: 0 0 0 4px rgba(0,174,214,0.1); }
+        .input-icon { position: absolute; left: 18px; top: 40px; color: #94A3B8; transition: 0.2s;}
+        .input-group input:focus + .input-icon { color: var(--primary-blue-kti); }
+        .input-icon svg { width: 22px; height: 22px; }
+
+        .btn-login { width: 100%; max-width: 360px; padding: 18px; border-radius: 18px; background: var(--primary-blue-kti); color: white; font-size: 16px; font-weight: 700; border: none; cursor: pointer; margin-top: 15px; transition: 0.2s; box-shadow: 0 10px 25px rgba(0,174,214,0.3); }
+        .btn-login:active { transform: scale(0.96); box-shadow: 0 5px 10px rgba(0,174,214,0.2); }
+        #login-error { color: var(--accent-red); font-size: 13px; font-weight: 600; text-align: center; margin-top: 15px; background: #FEE2E2; padding: 10px; border-radius: 10px; width: 100%; max-width: 360px; display: none; }
+
+        /* =========================================
+           MAIN APP (USER DASHBOARD UI)
+           ========================================= */
+        #main-app { display: none; flex-direction: column; min-height: 100vh; }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; background: #ffffff; border-bottom: 1px solid var(--border-light); position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .driver-info { display: flex; align-items: center; gap: 12px; }
+        .driver-avatar { width: 45px; height: 45px; background: #f1f5f9; border-radius: 50%; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 2px solid var(--border-light); }
+        .driver-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .driver-details { display: flex; flex-direction: column; }
+        .driver-details h2 { font-size: 1.05rem; font-weight: 800; color: var(--text-dark); margin-bottom: 2px;}
+        .driver-plate { font-size: 0.8rem; font-weight: 700; color: var(--primary-cyan); }
+        .driver-route { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+        .status-badge { background: #f1f5f9; color: var(--text-muted); padding: 6px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; gap: 6px; transition: all 0.3s; }
+        .status-badge.online { background: #e0f2fe; color: var(--primary-cyan); box-shadow: 0 2px 8px rgba(0,180,216,0.1); }
+
+        main { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 20px; padding-bottom: 100px; }
+        .card { background: var(--bg-card); padding: 20px; border-radius: 20px; border: 1px solid var(--border-light); display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .card-header h3 { font-size: 1.05rem; color: var(--text-dark); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .card-header h3 i { color: var(--primary-cyan); }
+
+        .tab-content { display: none; flex-direction: column; gap: 15px; animation: fadeInUp 0.4s ease forwards; }
+        .tab-content.active { display: flex; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* COUNTERS & BUTTONS */
+        .stats-grid { display: flex; justify-content: space-between; gap: 10px; }
+        .stat-box { flex: 1; background: #f8fafc; border: 1px solid var(--border-light); padding: 15px 10px; border-radius: 16px; text-align: center; }
+        .stat-val { font-size: 1.5rem; font-weight: 800; margin-bottom: 2px; }
+        .stat-label { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .btn-outline { padding: 12px 15px; border-radius: 12px; background: transparent; color: #64748b; border: 2px solid #cbd5e1; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 45%; }
+        .btn-solid { padding: 12px 15px; border-radius: 12px; background: var(--primary-cyan); color: white; border: 2px solid var(--primary-cyan); font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0, 180, 216, 0.2); flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 45%; }
+        .btn-solid:active, .btn-outline:active { transform: scale(0.95); }
+
+        /* CAMERA & LOGS */
+        .custom-select { width: 100%; padding: 12px 16px; border-radius: 12px; border: 1.5px solid var(--border-light); background: #f8fafc; font-size: 0.9rem; font-weight: 700; color: var(--text-dark); outline: none; margin-bottom: 15px; }
+        .cctv-wrapper { width: 100%; border-radius: 16px; overflow: hidden; background: #0F172A; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; position: relative; box-shadow: inset 0 0 20px rgba(0,0,0,0.5); }
+        
+        #video { width: 100%; height: 100%; object-fit: fill; display: none; }
+        #canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .cam-placeholder { color: white; text-align: center; font-size: 0.85rem; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px;}
+        .cam-placeholder i { font-size: 2rem; color: var(--primary-cyan); }
+        #iframe-container { width: 100%; height: 100%; position: absolute; inset: 0; display: none; z-index: 5; background: #000; }
+        #iframe-container iframe { width: 100%; height: 100%; border: none; }
+        
+        #log-container { max-height: 250px; overflow-y: auto; padding-right: 5px; display: flex; flex-direction: column; gap: 10px; }
+        .log-item { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border-light); animation: slideIn 0.3s ease; }
+        .log-name { font-weight: 700; color: var(--text-dark); font-size: 0.9rem; display: flex; align-items: center; gap: 8px;}
+        .log-badge { background: #f1f5f9; color: #64748b; padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 0.75rem; }
+
+        /* MAPS */
+        .map-wrapper { width: 100%; height: 350px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-light); z-index: 1; }
+        #live-map { width: 100%; height: 100%; background: #e2e8f0; }
+        .leaflet-routing-container { display: none !important; }
+
+        /* REPORTS / CHARTS */
+        .chart-wrapper { width: 100%; height: 230px; margin-top: 10px; position: relative; }
+        .kti-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .kti-stat-box { flex: 1; min-width: 45%; background: #fff; border: 1.5px solid var(--border-light); padding: 15px; border-radius: 16px; display: flex; flex-direction: column; gap: 5px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+        .kti-stat-title { font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; }
+        .kti-stat-value { font-size: 1.2rem; font-weight: 800; color: var(--text-dark); }
+        .kti-stat-value span { font-size: 0.8rem; font-weight: 600; color: var(--primary-cyan); }
+
+        /* PROFILE UI & FUNCTIONAL SETTINGS */
+        .profile-header-card { display: flex; flex-direction: column; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--border-light); margin-bottom: 15px; }
+        .profile-header-card img { width: 85px; height: 85px; border-radius: 50%; border: 4px solid var(--primary-cyan); box-shadow: 0 5px 15px rgba(0,180,216,0.2); margin-bottom: 12px; }
+        .profile-header-card h2 { font-size: 1.2rem; font-weight: 800; color: var(--text-dark); margin-bottom: 3px; }
+        .profile-header-card p { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 5px; }
+        
+        .settings-menu { display: flex; flex-direction: column; gap: 10px; margin-bottom: 25px; }
+        .settings-group-title { font-size: 0.85rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-top: 10px; padding-left: 5px; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: #f8fafc; border-radius: 14px; border: 1px solid var(--border-light); cursor: pointer; transition: all 0.2s ease; }
+        .setting-item:active { transform: scale(0.98); background: #f1f5f9; }
+        .setting-item .left-content { display: flex; align-items: center; gap: 15px; font-weight: 700; color: var(--text-dark); font-size: 0.9rem; }
+        .setting-item .left-content i { width: 20px; font-size: 1.1rem; color: var(--primary-cyan); text-align: center; }
+        
+        .switch { position: relative; display: inline-block; width: 44px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #cbd5e1; transition: .4s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--primary-cyan); }
+        input:checked + .slider:before { transform: translateX(20px); }
+
+        .btn-danger-logout { width: 100%; padding: 16px; border-radius: 14px; background: #fff1f2; color: var(--accent-red); border: 2px solid #fecdd3; font-size: 1rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: 0.2s;}
+        .btn-danger-logout:active { transform: scale(0.96); }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav { display: flex; justify-content: space-around; padding: 12px 10px 20px; background: #ffffff; border-top: 1px solid var(--border-light); position: fixed; bottom: 0; left: 0; width: 100%; z-index: 1000; box-shadow: 0 -4px 15px rgba(0,0,0,0.03); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #cbd5e1; text-decoration: none; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.3s;}
+        .nav-item.active { color: var(--primary-cyan); }
+        .nav-item i { font-size: 1.4rem; transition: transform 0.2s; }
+        .nav-item.active i { transform: scale(1.1); }
+
+        /* TOAST NOTIFIKASI & MODAL */
+        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 10001; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px; pointer-events: none; }
+        .toast-notification { background: white; border-left: 6px solid var(--primary-cyan); padding: 15px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 15px; animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; pointer-events: auto; border: 1px solid var(--border-light); }
+        .toast-icon { width: 45px; height: 45px; background: #e0f2fe; color: var(--primary-cyan); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .toast-content { flex: 1; }
+        .toast-content h4 { font-size: 0.95rem; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+        .toast-content p { font-size: 0.8rem; color: #475569; font-weight: 600; line-height: 1.3; }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOutToast { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-20px); } }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(5px); z-index: 10000; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; }
+        .modal-box { background: white; border-radius: 24px; padding: 30px 25px; width: 85%; max-width: 320px; text-align: center; transform: translateY(20px); transition: 0.3s; box-shadow: 0 20px 40px rgba(0,0,0,0.2); }
+        .modal-box.show { transform: translateY(0); }
+        .modal-icon { width: 65px; height: 65px; background: #fffbeb; color: var(--accent-yellow); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; border: 4px solid #fef3c7; font-size: 2rem;}
+        .modal-title { font-size: 1.2rem; font-weight: 800; color: var(--text-dark); margin-bottom: 10px; }
+        .modal-text { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 25px; line-height: 1.6; font-weight: 600;}
+        .btn-modal-ok { background: var(--primary-cyan); color: white; border: none; padding: 14px 25px; border-radius: 14px; font-weight: 700; font-size: 0.95rem; width: 100%; cursor: pointer; transition: 0.2s; box-shadow: 0 8px 15px rgba(0,180,216,0.25);}
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div class="modal-overlay" id="custom-modal">
+        <div class="modal-box" id="modal-box">
+            <div class="modal-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+            <h3 class="modal-title">Pemberitahuan</h3>
+            <p class="modal-text">Ini adalah video simulasi, bukan CCTV realtime, hanya untuk gambaran AI.</p>
+            <button class="btn-modal-ok" onclick="closeModalAndPlay()">OK, Tampilkan Video</button>
+        </div>
+    </div>
+
+    <div id="login-screen">
+        <div class="login-logo">
+            <svg viewBox="0 0 24 24" width="45" height="45" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <circle cx="12" cy="12" r="3"/>
+                <path d="M12 2v7M4.27 16.5l5.5-3.5M19.73 16.5l-5.5-3.5"/>
+            </svg>
+        </div>
+        <h1 class="login-title">Smart Transit <span>Hub</span></h1>
+        <p class="login-subtitle">Real-time Detection & Traffic AI Detector</p>
+
+        <div class="input-group">
+            <label>Username</label>
+            <input type="text" id="username" placeholder="Masukkan username" value="irsya">
+            <div class="input-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                </svg>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="••••••••" value="admin123">
+            <div class="input-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+        </div>
+
+        <div id="login-error">Username atau Password salah!</div>
+        <button class="btn-login" id="login-btn" onclick="prosesLogin()">Masuk</button>
+    </div>
+
+    <div id="main-app">
+        <header>
+            <div class="driver-info">
+                <div class="driver-avatar">
+                    <img id="avatar-img-header" src="" alt="Avatar">
+                </div>
+                <div class="driver-details">
+                    <h2 id="display-name-header">Nama Pengguna</h2>
+                    <span class="driver-plate">Bogor Smart Traffic</span>
+                    <span class="driver-route">Akses Pengguna</span>
+                </div>
+            </div>
+            <div class="status-badge" id="ai-status"><i class="fa-solid fa-circle"></i> Offline</div>
+        </header>
+
+        <main>
+            <div id="view-beranda" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-val" id="s-car" style="color: var(--primary-cyan);">0</div>
+                        <div class="stat-label">Mobil</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="s-motor" style="color: var(--accent-green);">0</div>
+                        <div class="stat-label">Motor</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-val" id="s-person" style="color: var(--accent-yellow);">0</div>
+                        <div class="stat-label">Orang</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" style="margin-bottom: 10px;">
+                        <h3><i class="fa-solid fa-sliders"></i> Kontrol Sistem</h3>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-solid" onclick="handleMain()" id="btn-play">
+                            <i class="fa-solid fa-play"></i> Mulai AI
+                        </button>
+                        <button class="btn-outline" onclick="findMyLocation()">
+                            <i class="fa-solid fa-location-crosshairs"></i> Lacak Lokasi
+                        </button>
+                        <button class="btn-outline" onclick="clearLog()">
+                            <i class="fa-solid fa-trash-can"></i> Hapus Log
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header" style="margin-bottom: 10px;">
+                        <h3><i class="fa-solid fa-video"></i> Live CCTV AI</h3>
+                        <span id="s-fps" style="font-size: 0.75rem; background: #e0f2fe; color: var(--primary-cyan); padding: 4px 8px; border-radius: 8px; font-weight: 700;">0 FPS</span>
+                    </div>
+                    <select id="cctv-select" class="custom-select" onchange="onCctvDropdownChange()"></select>
+                    <div class="cctv-wrapper">
+                        <div class="cam-placeholder" id="placeholder">
+                            <i class="fa-solid fa-camera-retro"></i>
+                            Sistem Standby<br><small style="color: #94a3b8;">Ketuk tombol "Mulai AI"</small>
+                        </div>
+                        <video id="video" playsinline autoplay muted crossorigin="anonymous"></video>
+                        <canvas id="canvas"></canvas>
+                        <div id="iframe-container">
+                            <iframe id="js_video_iframe" src="" allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-list-check"></i> Log Aktivitas AI</h3>
+                    </div>
+                    <div id="log-container">
+                        <div style="text-align:center; padding: 20px; color:var(--text-muted); font-size:0.85rem; font-weight:600;" id="log-empty">Menunggu deteksi kendaraan...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-maps" class="tab-content">
+                <div class="card" style="padding: 15px; margin-bottom: 15px;">
+                    <div class="input-group" style="max-width: 100%; margin-bottom: 0;">
+                        <input type="text" id="search-dest" placeholder="Cari tujuan (Contoh: IPB Dramaga)" style="border-radius: 12px; padding: 14px 45px 14px 15px;">
+                        <button onclick="cariLokasiDanRute()" style="position: absolute; right: 10px; top: 12px; background: none; border: none; color: var(--primary-cyan); font-size: 1.2rem; cursor: pointer; transition: 0.2s;">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 15px;">
+                    <div class="card-header" style="margin-bottom: 10px;">
+                        <h3><i class="fa-solid fa-map-location-dot"></i> Pemetaan GIS</h3>
+                        <button class="btn-outline" style="padding: 6px 12px; font-size: 0.75rem; width: auto;" onclick="tampilkanRuteHalte()" id="btn-rute">
+                            <i class="fa-solid fa-route"></i> Jalur
+                        </button>
+                    </div>
+                    <div class="map-wrapper">
+                        <div id="live-map"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-laporan" class="tab-content">
+                
+                <div class="kti-stats">
+                    <div class="kti-stat-box">
+                        <span class="kti-stat-title">Rata-rata Antrean</span>
+                        <div class="kti-stat-value" id="kti-antrean">0 <span>SMP</span></div>
+                    </div>
+                    <div class="kti-stat-box">
+                        <span class="kti-stat-title">Total Tundaan</span>
+                        <div class="kti-stat-value" id="kti-tundaan">0 <span>SMP-menit</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-pie"></i> Rasio Deteksi (Orang & Kendaraan)</h3>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">Distribusi kumulatif dari AI dalam 30 detik terakhir.</p>
+                    <div class="chart-wrapper" style="height: 220px;">
+                        <canvas id="distribusiPieChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-line"></i> Grafik Korelasi Antrean & Tundaan</h3>
+                        <span style="font-size: 0.75rem; background: #fffbeb; color: #f59e0b; padding: 4px 8px; border-radius: 8px; font-weight: 700;"><i class="fa-solid fa-circle fa-fade"></i> Live</span>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">Teori Antrean: Panjang antrean maks (Qmax) akibat durasi ngetem.</p>
+                    <div class="chart-wrapper" style="height: 200px;">
+                        <canvas id="antreanChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-money-bill-trend-up"></i> Akumulasi Kerugian Ekonomi</h3>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">Generalized Cost: Akumulasi peningkatan biaya (Rp) akibat tundaan.</p>
+                    <div class="chart-wrapper" style="height: 240px;">
+                        <canvas id="kerugianChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-road-circle-exclamation"></i> Indikator Kapasitas Jalan</h3>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 10px;">Perbandingan Laju Kedatangan (qa) dan Kapasitas Sisa (qb).</p>
+                    <div class="chart-wrapper" style="height: 200px;">
+                        <canvas id="kapasitasChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <div id="view-pengaturan" class="tab-content">
+                <div class="card" style="padding: 10px 20px 20px;">
+                    <div class="profile-header-card">
+                        <img id="avatar-img-profile" src="" alt="Avatar Profil">
+                        <h2 id="display-name-profile">Nama Pengguna</h2>
+                        <p><i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i> Pengguna Terverifikasi</p>
+                    </div>
+
+                    <div class="settings-menu">
+                        <div class="settings-group-title">Sistem Peringatan</div>
+                        
+                        <div class="setting-item" onclick="toggleSetting('notif-audio')">
+                            <div class="left-content"><i class="fa-solid fa-bell"></i> Suara Notifikasi Pelanggaran</div>
+                            <label class="switch">
+                                <input type="checkbox" id="notif-audio" checked onclick="event.stopPropagation(); toggleSetting('notif-audio')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div class="setting-item" onclick="toggleSetting('mode-hemat')">
+                            <div class="left-content"><i class="fa-solid fa-bolt"></i> Mode Hemat Kuota (Resolusi Low)</div>
+                            <label class="switch">
+                                <input type="checkbox" id="mode-hemat" onclick="event.stopPropagation(); toggleSetting('mode-hemat')">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="settings-group-title">Manajemen Data</div>
+
+                        <div class="setting-item" onclick="syncDatabase()">
+                            <div class="left-content"><i class="fa-solid fa-cloud-arrow-up"></i> Sinkronisasi Database ke Server</div>
+                            <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.85rem;"></i>
+                        </div>
+                        
+                        <div class="setting-item" onclick="clearAppCache()">
+                            <div class="left-content"><i class="fa-solid fa-broom"></i> Bersihkan Cache & Log Al</div>
+                            <i class="fa-solid fa-chevron-right" style="color: #cbd5e1; font-size: 0.85rem;"></i>
+                        </div>
+                    </div>
+
+                    <button class="btn-danger-logout" onclick="prosesLogout()">
+                        <i class="fa-solid fa-power-off"></i> Keluar Sistem
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <a class="nav-item active" onclick="switchTab('beranda', this)">
+                <i class="fa-solid fa-house"></i><span>Beranda</span>
+            </a>
+            <a class="nav-item" onclick="switchTab('maps', this)">
+                <i class="fa-solid fa-map-location-dot"></i><span>Radar</span>
+            </a>
+            <a class="nav-item" onclick="switchTab('laporan', this)">
+                <i class="fa-solid fa-chart-column"></i><span>Laporan</span>
+            </a>
+            <a class="nav-item" onclick="switchTab('pengaturan', this)">
+                <i class="fa-solid fa-circle-user"></i><span>Profil</span>
+            </a>
+        </nav>
+    </div>
+
+    <script>
+        // ==========================================
+        // UI & TOAST NOTIFICATION
+        // ==========================================
+        function showToast(title, message, isSuccess = true) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            
+            const iconColor = isSuccess ? 'var(--primary-cyan)' : 'var(--accent-red)';
+            const bgColor = isSuccess ? '#e0f2fe' : '#fff1f2';
+            const iconClass = isSuccess ? 'fa-check' : 'fa-xmark';
+
+            toast.innerHTML = `
+                <div class="toast-icon" style="background: ${bgColor}; color: ${iconColor};"><i class="fa-solid ${iconClass}"></i></div>
+                <div class="toast-content">
+                    <h4>${title}</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'fadeOutToast 0.4s forwards';
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        // ==========================================
+        // PENGATURAN FUNCTIONS
+        // ==========================================
+        function toggleSetting(id) {
+            const checkbox = document.getElementById(id);
+            if(event.target.tagName !== 'INPUT') { checkbox.checked = !checkbox.checked; }
+            
+            const status = checkbox.checked ? "diaktifkan" : "dinonaktifkan";
+            if (id === 'notif-audio') showToast("Pengaturan Disimpan", `Suara notifikasi berhasil ${status}.`);
+            if (id === 'mode-hemat') showToast("Pengaturan Disimpan", `Mode hemat kuota (Low Res) ${status}.`);
+        }
+
+        function syncDatabase() {
+            showToast("Sinkronisasi Diproses...", "Mengirim data ke server...");
+            setTimeout(() => {
+                showToast("Berhasil", "Semua data laporan dan log AI telah tersinkronisasi.");
+            }, 1500);
+        }
+
+        function clearAppCache() {
+            clearLog();
+            showToast("Cache Dibersihkan", "Memori log aktivitas dan cache sistem telah dikosongkan.");
+        }
+
+        // ==========================================
+        // NAVIGATION & LOGIN MULTI USER
+        // ==========================================
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            element.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById('view-' + tabId).classList.add('active');
+            
+            if(tabId === 'maps' && map) { setTimeout(() => { map.invalidateSize(); }, 100); }
+        }
+
+        function prosesLogin() {
+            const loginBtn = document.getElementById('login-btn');
+            const inputUser = document.getElementById('username').value.toLowerCase();
+            const inputPass = document.getElementById('password').value;
+            
+            // Database Pengguna Lokal
+            const userDB = {
+                'irsya': { name: 'Irsya Zaelani', pass: 'admin123' },
+                'baqir': { name: 'Baqir', pass: 'admin123' }
+            };
+
+            const userLogin = userDB[inputUser];
+
+            if(userLogin && inputPass === userLogin.pass) {
+                document.getElementById('login-error').style.display = 'none';
+                loginBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memproses...';
+                
+                setTimeout(() => {
+                    const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(userLogin.name)}&background=1e293b&color=fff&bold=true`;
+                    document.getElementById('avatar-img-header').src = avatarUrl;
+                    document.getElementById('avatar-img-profile').src = avatarUrl;
+                    document.getElementById('display-name-header').textContent = userLogin.name;
+                    document.getElementById('display-name-profile').textContent = userLogin.name;
+
+                    document.getElementById('login-screen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('login-screen').style.display = 'none';
+                        document.getElementById('main-app').style.display = 'flex';
+                        setTimeout(() => { map.invalidateSize(); }, 300);
+                        
+                        resetSemuaGrafik();
+                        
+                        showToast("Login Berhasil", `Selamat datang kembali, ${userLogin.name}.`);
+                    }, 500);
+                }, 1000);
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        }
+
+        function prosesLogout() {
+            if(running) handleMain();
+            document.getElementById('main-app').style.display = 'none';
+            const loginScreen = document.getElementById('login-screen');
+            const loginBtn = document.getElementById('login-btn');
+            
+            loginBtn.innerHTML = 'Masuk';
+            loginScreen.style.display = 'flex';
+            setTimeout(() => { loginScreen.style.opacity = '1'; }, 50);
+            document.getElementById('password').value = '';
+            
+            switchTab('beranda', document.querySelector('.bottom-nav .nav-item:first-child'));
+        }
+
+        // ==========================================
+        // MODAL & VIDEO
+        // ==========================================
+        let pendingCctvToPlay = null;
+
+        function showModal() {
+            const modal = document.getElementById('custom-modal');
+            const box = document.getElementById('modal-box');
+            modal.style.display = 'flex';
+            setTimeout(() => { modal.style.opacity = '1'; box.classList.add('show'); }, 10);
+        }
+
+        function hideModal() {
+            const modal = document.getElementById('custom-modal');
+            const box = document.getElementById('modal-box');
+            modal.style.opacity = '0'; box.classList.remove('show');
+            setTimeout(() => { modal.style.display = 'none'; }, 300);
+        }
+
+        function closeModalAndPlay() {
+            hideModal();
+            if (pendingCctvToPlay) {
+                if (!running) { running = true; toggleButtonState('play'); }
+                startExternalVideo(pendingCctvToPlay);
+                pendingCctvToPlay = null;
+            }
+        }
+
+        // ==========================================
+        // MAPS, GIS, & FULL CCTV ARRAY
+        // ==========================================
+        const routeWaypoints = [
+            L.latLng(-6.5511711, 106.7275268), L.latLng(-6.5534844, 106.7291572),
+            L.latLng(-6.5521288, 106.7327212), L.latLng(-6.5550812, 106.7345468),
+            L.latLng(-6.5580953, 106.7352831), L.latLng(-6.5588008, 106.7352596),
+            L.latLng(-6.5586392, 106.7327755), L.latLng(-6.5593937, 106.7315866)
+        ];
+
+        const cctvData = [
+            { id: "cctv-tugu", name: "Tugu Kujang", lat: -6.601442, lng: 106.805077, url: "https://restreamer2.kotabogor.go.id/memfs/5a5cf878-9d9b-4400-a73a-27a5b24a6ec4.m3u8", type: 'hls' },
+            { id: "cctv-dramaga", name: "Simpang Dramaga", lat: -6.572201, lng: 106.749612, url: "https://restreamer4.kotabogor.go.id/memfs/51e9eed5-4b9a-4d45-bd04-8e3fc7485a67.m3u8", type: 'hls' },
+            { id: "cctv-pasar", name: "Pasar Bogor", lat: -6.605363, lng: 106.800234, url: "https://restreamer2.kotabogor.go.id/memfs/b43066d4-b1e4-4e90-8e17-86c15a9a944e.m3u8", type: 'hls' },
+            { id: "cctv-yasmin", name: "Simpang Yasmin 2", lat: -6.556048, lng: 106.778449, url: "https://restreamer5.kotabogor.go.id/memfs/fa74138a-dd7e-4f10-8174-69475584073d.m3u8", type: 'hls' },
+            { id: "cctv-muslihat", name: "Kapten Muslihat", lat: -6.596667, lng: 106.793512, url: "https://restreamer2.kotabogor.go.id/memfs/3ec6eaf2-4da1-4adb-8c15-0251e69121d6.m3u8", type: 'hls' },
+            { id: "cctv-alun", name: "Depan Alun-Alun Bogor", lat: -6.596050, lng: 106.791193, url: "https://restreamer2.kotabogor.go.id/memfs/c07c1926-288c-46e4-a19c-9f51022edc5d.m3u8", type: 'hls' },
+            { id: "cctv-juanda", name: "Jl. Ir. H. Juanda (Sempur)", lat: -6.593027, lng: 106.797303, url: "https://restreamer2.kotabogor.go.id/memfs/2942b8fd-1f48-4c2c-b368-d0df0526367c.m3u8", type: 'hls' }
+        ];
+
+        routeWaypoints.forEach((wp, i) => {
+            cctvData.push({ id: `titik-${i+1}`, name: `Titik Jalan ${i+1} (Bara)`, lat: wp.lat, lng: wp.lng, url: "https://jumpshare.com/embed/irSZ3FqBBizh1GaIz9Yi", type: 'iframe' });
+        });
+
+        const map = L.map('live-map', { zoomControl: false }).setView([-6.5944, 106.7892], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+
+        const customIconCCTV = L.divIcon({ html: `<div style="background:var(--accent-red); color:white; width:25px; height:25px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid white; box-shadow:0 4px 10px rgba(0,0,0,0.3); font-size: 10px;"><i class="fa-solid fa-video"></i></div>`, className: ''});
+        const customIconIframe = L.divIcon({ html: `<div style="background:var(--primary-cyan); color:white; width:25px; height:25px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid white; box-shadow:0 4px 10px rgba(0,0,0,0.3); font-size: 10px;"><i class="fa-solid fa-location-dot"></i></div>`, className: ''});
+
+        let markers = {};
+        cctvData.forEach(cctv => {
+            const iconStyle = cctv.type === 'iframe' ? customIconIframe : customIconCCTV;
+            const marker = L.marker([cctv.lat, cctv.lng], { icon: iconStyle }).addTo(map);
+            marker.bindPopup(`<b>${cctv.name}</b>`);
+            marker.on('click', () => { 
+                document.getElementById('cctv-select').value = cctv.id; 
+                onCctvDropdownChange(); 
+                if (!running && cctv.type !== 'iframe') handleMain(); 
+            });
+            markers[cctv.id] = marker;
+        });
+
+        let routingControl = null;
+        let ruteAktif = false;
+        function tampilkanRuteHalte() {
+            const btn = document.getElementById('btn-rute');
+            if (ruteAktif) {
+                if (routingControl) map.removeControl(routingControl);
+                ruteAktif = false;
+                btn.innerHTML = `<i class="fa-solid fa-route"></i> Jalur`;
+                btn.className = "btn-outline";
+                map.flyTo([-6.5944, 106.7892], 13);
+                return;
+            }
+            routingControl = L.Routing.control({
+                waypoints: routeWaypoints,
+                createMarker: function() { return null; },
+                lineOptions: { styles: [{ color: '#00b4d8', opacity: 0.8, weight: 6 }] }, 
+                show: false, addWaypoints: false, routeWhileDragging: false
+            }).addTo(map);
+            ruteAktif = true;
+            btn.innerHTML = `<i class="fa-solid fa-xmark"></i> Tutup`;
+            btn.className = "btn-solid";
+        }
+
+        let myLocMarker = null;
+        function findMyLocation() {
+            if (!navigator.geolocation) {
+                showToast("Gagal", "Browser tidak mendukung akses lokasi", false);
+                return;
+            }
+            showToast("Melacak Lokasi", "Mencari koordinat GPS...");
+            navigator.geolocation.getCurrentPosition((position) => {
+                const lat = position.coords.latitude; const lng = position.coords.longitude;
+                map.flyTo([lat, lng], 15);
+                if (myLocMarker) map.removeLayer(myLocMarker);
+                myLocMarker = L.marker([lat, lng], { icon: L.divIcon({ html: `<div style="background:var(--accent-green); width:20px; height:20px; border-radius:50%; border:3px solid white; box-shadow:0 0 15px rgba(0,0,0,0.5);"></div>`, className: ''}) }).addTo(map);
+                switchTab('maps', document.querySelectorAll('.bottom-nav .nav-item')[1]);
+            });
+        }
+
+        function initCctvList() { document.getElementById('cctv-select').innerHTML = `<option value="" disabled selected>Pilih Lokasi CCTV...</option>` + cctvData.map(c => `<option value="${c.id}">${c.name}</option>`).join(''); }
+        function onCctvDropdownChange() {
+            const cctv = cctvData.find(c => c.id === document.getElementById('cctv-select').value);
+            if (cctv) { 
+                map.flyTo([cctv.lat, cctv.lng], 16); 
+                markers[cctv.id].openPopup();
+                if (cctv.type === 'iframe') {
+                    pendingCctvToPlay = cctv;
+                    showModal();
+                } else {
+                    if (running) { stopVideoInternal(); startExternalVideo(cctv); } 
+                }
+            }
+        }
+
+        // ==========================================
+        // AI & KTI CHARTS LOGIC
+        // ==========================================
+        const TARGET_CLASSES = ['car', 'motorcycle', 'truck', 'bus', 'person'];
+        const COLOR_MAP = { 'car': '#00b4d8', 'motorcycle': '#06d6a0', 'truck': '#ffb703', 'bus': '#ffb703', 'person': '#ef233c' };
+
+        let detector = null, running = false, loading = false, fc = 0, fpsT = performance.now(), fps = 0, lastLogT = 0, rafId = null, hlsInstance = null;
+        const video = document.getElementById('video'), canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+
+        let vehicleHistory30s = [];
+        let simInterval = null;
+        
+        let kerugianData = [0, 0, 0, 0, 0, 0, 0];
+        
+        let distribusiPieChart = null;
+        let antreanChart = null;
+        let kerugianChart = null;
+        let kapasitasChart = null;
+
+        function initReportCharts() {
+            const ctxPie = document.getElementById('distribusiPieChart').getContext('2d');
+            distribusiPieChart = new Chart(ctxPie, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Mobil', 'Motor', 'Orang'],
+                    datasets: [{
+                        data: [0, 0, 0], 
+                        backgroundColor: ['#00b4d8', '#06d6a0', '#ef233c'],
+                        borderWidth: 2
+                    }]
+                },
+                options: { 
+                    responsive: true, maintainAspectRatio: false, cutout: '50%',
+                    plugins: { legend: { position: 'right' } } 
+                }
+            });
+
+            const ctxAntrean = document.getElementById('antreanChart').getContext('2d');
+            antreanChart = new Chart(ctxAntrean, {
+                type: 'line',
+                data: {
+                    labels: ['0', '1', '2', '3', '4', '5', '6'],
+                    datasets: [{
+                        label: 'Panjang Antrean (SMP)',
+                        data: [0, 0, 0, 0, 0, 0, 0], 
+                        borderColor: '#ef233c',
+                        backgroundColor: 'rgba(239, 35, 60, 0.1)',
+                        borderWidth: 2,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { 
+                        x: { title: { display: true, text: 'Durasi Ngetem (Menit)' }, grid: { display: false } },
+                        y: { title: { display: true, text: 'Antrean (SMP)' }, beginAtZero: true }
+                    }
+                }
+            });
+
+            const ctxKerugian = document.getElementById('kerugianChart').getContext('2d');
+            kerugianChart = new Chart(ctxKerugian, {
+                type: 'bar',
+                data: {
+                    labels: ['F 19*7 LQ', 'F 19*6 LC', 'F 19*3 M', 'F 19*6 CV', 'F 19*1 KA', 'F 19*8 CF', 'F 19*3 HO'],
+                    datasets: [{
+                        label: 'Kerugian (Rp)',
+                        data: [0, 0, 0, 0, 0, 0, 0], 
+                        backgroundColor: ['#00b4d8', '#00b4d8', '#ffb703', '#ffb703', '#ffb703', '#ef233c', '#ef233c'],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    indexAxis: 'y', 
+                    plugins: { legend: { display: false } },
+                    scales: { x: { title: { display: true, text: 'Rupiah (Rp)' }, beginAtZero: true } }
+                }
+            });
+
+            const ctxKapasitas = document.getElementById('kapasitasChart').getContext('2d');
+            kapasitasChart = new Chart(ctxKapasitas, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Kapasitas Terpakai', 'Sisa Ruang / Overload'],
+                    datasets: [{ 
+                        data: [0, 0], 
+                        backgroundColor: ['#06d6a0', '#ef233c'], 
+                        borderWidth: 2 
+                    }]
+                },
+                options: { 
+                    responsive: true, maintainAspectRatio: false, cutout: '70%', 
+                    plugins: { legend: { position: 'bottom' } } 
+                }
+            });
+
+            setInterval(updateDynamicCharts, 3500); 
+        }
+
+        function resetSemuaGrafik() {
+            if(distribusiPieChart) { distribusiPieChart.data.datasets[0].data = [0, 0, 0]; distribusiPieChart.update(); }
+            if(antreanChart) { antreanChart.data.datasets[0].data = [0, 0, 0, 0, 0, 0, 0]; antreanChart.update(); }
+            if(kapasitasChart) { kapasitasChart.data.datasets[0].data = [0, 0]; kapasitasChart.update(); }
+            
+            kerugianData = [0, 0, 0, 0, 0, 0, 0];
+            if(kerugianChart) { kerugianChart.data.datasets[0].data = [...kerugianData]; kerugianChart.update(); }
+            
+            document.getElementById('kti-antrean').innerHTML = `0 <span>SMP</span>`;
+            document.getElementById('kti-tundaan').innerHTML = `0 <span>SMP-menit</span>`;
+        }
+
+        function trackVehicle(cls, qty) { 
+            vehicleHistory30s.push({ timestamp: Date.now(), class: cls, qty: qty }); 
+            updatePieChart();
+        }
+
+        function updatePieChart() {
+            if(!distribusiPieChart) return;
+            const now = Date.now();
+            vehicleHistory30s = vehicleHistory30s.filter(item => now - item.timestamp <= 30000);
+            
+            let cCar = 0, cMotor = 0, cPerson = 0;
+            vehicleHistory30s.forEach(item => {
+                if(item.class === 'car' || item.class === 'truck' || item.class === 'bus') cCar += item.qty;
+                else if(item.class === 'motorcycle') cMotor += item.qty;
+                else if(item.class === 'person') cPerson += item.qty;
+            });
+            
+            distribusiPieChart.data.datasets[0].data = [cCar, cMotor, cPerson];
+            distribusiPieChart.update();
+        }
+
+        function updateDynamicCharts() {
+            if(!running) return; 
+            
+            if(antreanChart) {
+                const lastVal = antreanChart.data.datasets[0].data[6] || 0;
+                const newVal = Math.max(0, lastVal + (Math.floor(Math.random() * 5) - 1)); 
+                antreanChart.data.datasets[0].data.shift();
+                antreanChart.data.datasets[0].data.push(newVal);
+                
+                document.getElementById('kti-antrean').innerHTML = `${newVal} <span>SMP</span>`;
+                document.getElementById('kti-tundaan').innerHTML = `${(newVal * 3.1).toFixed(2)} <span>SMP-menit</span>`;
+                antreanChart.update();
+            }
+
+            if(kerugianChart) {
+                kerugianData = kerugianData.map(val => val + Math.floor(Math.random() * 85) + 10);
+                kerugianChart.data.datasets[0].data = [...kerugianData];
+                kerugianChart.update();
+            }
+
+            if(kapasitasChart) {
+                const qb = Math.floor(Math.random() * 4) + 4; 
+                const qa = 12; 
+                const overload = qa - qb;
+                
+                kapasitasChart.data.datasets[0].data = [qb, Math.max(0, overload)];
+                kapasitasChart.data.datasets[0].backgroundColor = [(overload > 6) ? '#ffb703' : '#06d6a0', '#ef233c'];
+                kapasitasChart.update();
+            }
+        }
+
+        async function handleMain() { 
+            if (loading) return; 
+            if (running) { stopVideo(); } else {
+                const cctv = cctvData.find(c => c.id === document.getElementById('cctv-select').value);
+                if(cctv) {
+                    if(cctv.type === 'iframe') { pendingCctvToPlay = cctv; showModal(); } 
+                    else { startExternalVideo(cctv); }
+                } else {
+                    showToast("Peringatan", "Pilih CCTV dulu di menu dropdown!", false);
+                }
+            }
+        }
+
+        function updateHeaderStatus(isOnline) {
+            const badge = document.getElementById('ai-status');
+            if(isOnline) {
+                badge.className = 'status-badge online';
+                badge.innerHTML = '<i class="fa-solid fa-satellite-dish fa-beat"></i> Online';
+            } else {
+                badge.className = 'status-badge';
+                badge.innerHTML = '<i class="fa-solid fa-circle"></i> Offline';
+            }
+        }
+
+        function toggleButtonState(state) {
+            const btn = document.getElementById('btn-play');
+            const placeholder = document.getElementById('placeholder');
+            if(state === 'play') {
+                btn.innerHTML = `<i class="fa-solid fa-stop"></i> Stop AI`;
+                btn.style.background = 'var(--accent-red)';
+                btn.style.borderColor = 'var(--accent-red)';
+                updateHeaderStatus(true);
+            } else if(state === 'loading') {
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Memuat`;
+                placeholder.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i><br>Menghubungkan Stream...`;
+            } else {
+                btn.innerHTML = `<i class="fa-solid fa-play"></i> Mulai AI`;
+                btn.style.background = 'var(--primary-cyan)';
+                btn.style.borderColor = 'var(--primary-cyan)';
+                placeholder.innerHTML = `<i class="fa-solid fa-camera-retro"></i>Sistem Standby<br><small style="color:#94a3b8;">Ketuk tombol "Mulai AI"</small>`;
+                updateHeaderStatus(false);
+            }
+        }
+
+        // ==========================================
+        // TAMBAHAN: PAKSA WEBGL & CEGAH DOUBLE LOOP
+        // ==========================================
+        async function startAiAndPlay() {
+            if (!detector) { 
+                await tf.ready(); 
+                try { await tf.setBackend('webgl'); } catch(e) {} // Paksa hardware acceleration
+                detector = await cocoSsd.load({ base: 'lite_mobilenet_v2' }); 
+            }
+            await video.play(); 
+            running = true; 
+            loading = false; 
+            toggleButtonState('play');
+            
+            if (rafId) cancelAnimationFrame(rafId); // Mencegah request frame bertabrakan
+            detect();
+        }
+
+        function startSimulatedLogs() {
+            if(simInterval) clearInterval(simInterval);
+            simInterval = setInterval(() => {
+                if(!running) return;
+                const classes = ['car', 'motorcycle', 'person'];
+                const cls = classes[Math.floor(Math.random()*classes.length)];
+                const qty = Math.floor(Math.random() * 3) + 1;
+                const namaIndo = cls==='car'?'Mobil':cls==='motorcycle'?'Motor':'Orang';
+                const icons = {'car':'fa-car-side', 'motorcycle':'fa-motorcycle', 'person':'fa-person'};
+                
+                addLogAesthetic(`${qty}x ${namaIndo}`, icons[cls], COLOR_MAP[cls]);
+                trackVehicle(cls, qty);
+                
+                document.getElementById('s-car').textContent = Math.floor(Math.random()*5);
+                document.getElementById('s-motor').textContent = Math.floor(Math.random()*8);
+                document.getElementById('s-person').textContent = Math.floor(Math.random()*10);
+            }, 3500);
+        }
+
+        async function startExternalVideo(data) {
+            loading = true; stopVideoInternal(); toggleButtonState('loading');
+            document.getElementById('placeholder').style.display = 'none'; video.style.display = 'none'; canvas.style.display = 'none';
+            document.getElementById('iframe-container').style.display = 'none';
+            
+            if(data.type === 'iframe') {
+                loading = false; toggleButtonState('play');
+                document.getElementById('iframe-container').style.display = 'block';
+                document.getElementById('js_video_iframe').src = data.url;
+                addLogAesthetic('Video Iframe Aktif', 'fa-video', 'var(--accent-yellow)');
+                startSimulatedLogs();
+            } else {
+                if (Hls.isSupported()) {
+                    hlsInstance = new Hls(); hlsInstance.loadSource(data.url); hlsInstance.attachMedia(video);
+                    hlsInstance.on(Hls.Events.MANIFEST_PARSED, async () => { document.getElementById('placeholder').style.display = 'none'; video.style.display = 'block'; canvas.style.display = 'block'; try { await startAiAndPlay(); } catch(e) { handleVidError(); } });
+                    hlsInstance.on(Hls.Events.ERROR, (e,d) => { if (d.fatal) handleVidError(); });
+                } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+                    video.src = data.url; video.addEventListener('loadedmetadata', async () => { document.getElementById('placeholder').style.display = 'none'; video.style.display = 'block'; canvas.style.display = 'block'; try { await startAiAndPlay(); } catch (e) { handleVidError(); } }, {once: true});
+                }
+            }
+        }
+
+        function handleVidError() { loading = false; stopVideoInternal(); document.getElementById('placeholder').style.display = 'flex'; toggleButtonState('stop'); addLogAesthetic('Koneksi Stream Error', 'fa-triangle-exclamation', 'var(--accent-red)'); showToast("Error", "Gagal memuat feed CCTV", false);}
+        
+        function stopVideoInternal() { 
+            if (rafId) { cancelAnimationFrame(rafId); rafId = null; } 
+            if (simInterval) clearInterval(simInterval); 
+            if (hlsInstance) { hlsInstance.destroy(); hlsInstance = null; } 
+            video.srcObject = null; video.src = ""; video.removeAttribute('src'); 
+            document.getElementById('js_video_iframe').src = ""; ctx.clearRect(0,0,canvas.width,canvas.height); 
+        }
+
+        function stopVideo() { 
+            running = false; stopVideoInternal(); 
+            video.style.display = 'none'; canvas.style.display = 'none'; 
+            document.getElementById('iframe-container').style.display = 'none'; 
+            document.getElementById('placeholder').style.display = 'flex'; 
+            toggleButtonState('stop'); 
+            ['s-car','s-motor','s-person'].forEach(id => document.getElementById(id).textContent = '0'); 
+            document.getElementById('s-fps').textContent = '0 FPS'; 
+            vehicleHistory30s = []; 
+            resetSemuaGrafik();
+        }
+
+        // ==========================================
+        // TAMBAHAN: UPDATE LOGIC DETEKSI YANG LEBIH TANGGUH
+        // ==========================================
+        async function detect() {
+            if (!running || !detector) return;
+            
+            // Tambahkan pengecekan video.videoWidth > 0 agar canvas tak gagal render
+            if (video.readyState >= 2 && !video.paused && video.videoWidth > 0) {
+                if (canvas.width !== video.clientWidth || canvas.height !== video.clientHeight) { 
+                    canvas.width = video.clientWidth; 
+                    canvas.height = video.clientHeight; 
+                }
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                let predictions = []; 
+                try { 
+                    predictions = await detector.detect(video); 
+                } catch (e) {
+                    console.warn("TFJS Info: Skip frame karena stream video buffering.", e);
+                }
+                
+                let counts = { car: 0, motor: 0, person: 0 }; 
+                let objectsToLog = {};
+                
+                // Menghitung rasio gambar untuk bounding box agar posisinya sangat akurat
+                const ratioX = canvas.width / video.videoWidth;
+                const ratioY = canvas.height / video.videoHeight;
+                
+                predictions.forEach(p => {
+                    // Menurunkan batas skor (threshold) dari 0.45 menjadi 0.35 agar lebih peka
+                    if (TARGET_CLASSES.includes(p.class) && p.score > 0.35) { 
+                        if (p.class === 'car' || p.class === 'truck' || p.class === 'bus') counts.car++;
+                        else if (p.class === 'motorcycle') counts.motor++;
+                        else if (p.class === 'person') counts.person++;
+                        objectsToLog[p.class] = (objectsToLog[p.class] || 0) + 1;
+                        
+                        const [x, y, w, h] = p.bbox; 
+                        const sX = x * ratioX;
+                        const sY = y * ratioY;
+                        const sW = w * ratioX;
+                        const sH = h * ratioY;
+                        
+                        // Gambar Bounding Box
+                        ctx.beginPath();
+                        ctx.strokeStyle = COLOR_MAP[p.class] || '#fff'; 
+                        ctx.lineWidth = 3; 
+                        ctx.rect(sX, sY, sW, sH);
+                        ctx.stroke();
+
+                        // Tambahan Teks Label Objek
+                        ctx.fillStyle = COLOR_MAP[p.class] || '#fff';
+                        ctx.font = 'bold 13px Inter';
+                        const labelText = `${p.class.toUpperCase()} ${Math.round(p.score * 100)}%`;
+                        ctx.fillText(labelText, sX, sY > 20 ? sY - 8 : sY + 20);
+                    }
+                });
+                
+                document.getElementById('s-car').textContent = counts.car; 
+                document.getElementById('s-motor').textContent = counts.motor; 
+                document.getElementById('s-person').textContent = counts.person;
+                
+                const now = Date.now();
+                if (Object.keys(objectsToLog).length > 0 && now - lastLogT > 3500) {
+                    lastLogT = now;
+                    for (const [cls, qty] of Object.entries(objectsToLog)) { 
+                        const namaIndo = cls==='car'?'Mobil':cls==='motorcycle'?'Motor':cls==='person'?'Orang':'Bus/Truk';
+                        const icons = {'car':'fa-car-side', 'motorcycle':'fa-motorcycle', 'person':'fa-person'};
+                        addLogAesthetic(`${qty}x ${namaIndo}`, icons[cls] || 'fa-crosshairs', COLOR_MAP[cls]);
+                        trackVehicle(cls, qty); 
+                    }
+                }
+                
+                fc++; 
+                const t = performance.now(); 
+                if (t - fpsT >= 1000) { 
+                    document.getElementById('s-fps').textContent = `${Math.round(fc * 1000 / (t - fpsT))} FPS`; 
+                    fc = 0; 
+                    fpsT = t; 
+                }
+            }
+            
+            // Loop rekursif untuk frame berikutnya
+            rafId = requestAnimationFrame(detect);
+        }
+
+        function addLogAesthetic(name, iconClass, color) {
+            const list = document.getElementById('log-container'); 
+            const emp = document.getElementById('log-empty'); if (emp) emp.remove();
+            
+            const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const html = `
+                <div class="log-item">
+                    <span class="log-name"><i class="fa-solid ${iconClass}" style="color: ${color}; font-size: 1.1rem;"></i> ${name}</span>
+                    <div class="log-badge"><i class="fa-solid fa-clock"></i> ${timeStr}</div>
+                </div>
+            `;
+            
+            list.insertAdjacentHTML('afterbegin', html);
+            if (list.children.length > 15) list.lastElementChild.remove();
+        }
+        
+        function clearLog() { document.getElementById('log-container').innerHTML = '<div style="text-align:center; padding: 20px; color:var(--text-muted); font-size:0.85rem; font-weight:600;" id="log-empty">Menunggu deteksi kendaraan...</div>'; }
+
+        // ==========================================
+        // TAMBAHAN: PENCARIAN LOKASI & ROUTING DINAMIS
+        // ==========================================
+        let rutePencarianControl = null;
+
+        async function cariLokasiDanRute() {
+            const query = document.getElementById('search-dest').value;
+            if (!query) {
+                showToast("Peringatan", "Masukkan nama lokasi tujuan terlebih dahulu!", false);
+                return;
+            }
+
+            showToast("Mencari...", `Mencari rute terbaik ke ${query}`);
+
+            try {
+                // 1. Ubah teks menjadi koordinat (Geocoding API Nominatim OSM)
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`);
+                const data = await response.json();
+
+                if (data.length === 0) {
+                    showToast("Gagal", "Lokasi tidak ditemukan. Coba kata kunci lain.", false);
+                    return;
+                }
+
+                const destLat = parseFloat(data[0].lat);
+                const destLng = parseFloat(data[0].lon);
+
+                // 2. Tentukan titik awal 
+                // (Gunakan GPS user jika sudah dilacak, jika belum gunakan tengah kota Bogor)
+                let startLat = -6.5944;
+                let startLng = 106.7892;
+
+                if (myLocMarker) {
+                    startLat = myLocMarker.getLatLng().lat;
+                    startLng = myLocMarker.getLatLng().lng;
+                } else {
+                    showToast("Info Sistem", "Menggunakan titik default karena GPS Anda belum dilacak.");
+                }
+
+                // 3. Bersihkan rute sebelumnya jika ada
+                if (rutePencarianControl) {
+                    map.removeControl(rutePencarianControl);
+                }
+                if (ruteAktif && routingControl) { // Matikan rute halte statis jika sedang menyala
+                    map.removeControl(routingControl);
+                    ruteAktif = false;
+                    document.getElementById('btn-rute').innerHTML = `<i class="fa-solid fa-route"></i> Jalur`;
+                    document.getElementById('btn-rute').className = "btn-outline";
+                }
+
+                // 4. Gambar Rute Baru
+                rutePencarianControl = L.Routing.control({
+                    waypoints: [
+                        L.latLng(startLat, startLng),
+                        L.latLng(destLat, destLng)
+                    ],
+                    routeWhileDragging: false,
+                    addWaypoints: false,
+                    show: false, // Sembunyikan panel instruksi teks agar UI tidak berantakan
+                    lineOptions: { styles: [{ color: '#ef233c', opacity: 0.8, weight: 6 }] },
+                    createMarker: function(i, wp, nWps) {
+                        // Marker Tujuan (Bendera Merah)
+                        if (i === nWps - 1) { 
+                            return L.marker(wp.latLng, {
+                                icon: L.divIcon({ html: `<div style="background:var(--accent-red); color:white; width:25px; height:25px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid white; box-shadow:0 4px 10px rgba(0,0,0,0.3); font-size: 12px;"><i class="fa-solid fa-location-dot"></i></div>`, className: ''})
+                            }).bindPopup(`<b>${query}</b>`);
+                        }
+                        // Marker Awal (Panah Biru)
+                        return L.marker(wp.latLng, {
+                             icon: L.divIcon({ html: `<div style="background:var(--primary-cyan); color:white; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid white; box-shadow:0 4px 10px rgba(0,0,0,0.3); font-size: 10px;"><i class="fa-solid fa-location-arrow"></i></div>`, className: ''})
+                        });
+                    }
+                }).addTo(map);
+
+                // Pusatkan peta ke area rute
+                const bounds = L.latLngBounds([startLat, startLng], [destLat, destLng]);
+                map.fitBounds(bounds, { padding: [30, 30] });
+                
+                showToast("Rute Ditemukan", `Jalur menuju ${query} berhasil dibuat.`);
+
+            } catch (error) {
+                console.error(error);
+                showToast("Error", "Gagal menghubungi server pemetaan.", false);
+            }
+        }
+
+        initCctvList(); 
+        initReportCharts();
+    </script>
+</body>
+</html>
+</textarea>
+
+<textarea id="code-driver" style="display: none;">
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Transit Hub - Driver App</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css" />
+    
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
+    <style>
+        /* =========================================
+           SMART TRANSIT HUB - LIGHT THEME
+           ========================================= */
+        :root {
+            --bg-body: #fafcff;
+            --bg-card: #ffffff;
+            --primary-cyan: #00b4d8; 
+            --primary-hover: #0096c7;
+            --text-dark: #2b2d42;
+            --text-muted: #8d99ae;
+            --border-light: #e2e8f0;
+            --accent-red: #ef233c;
+            --accent-yellow: #ffb703;
+            --accent-green: #06d6a0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body { background-color: var(--bg-body); color: var(--text-dark); min-height: 100vh; overflow-x: hidden; }
+
+        /* =========================================
+           LOGIN SCREEN
+           ========================================= */
+        #login-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100vh;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background-color: var(--bg-body); z-index: 9999; padding: 25px; transition: opacity 0.5s ease;
+        }
+
+        .login-container { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: center; }
+
+        .logo-box {
+            width: 80px; height: 80px; background-color: var(--primary-cyan);
+            border-radius: 24px; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 180, 216, 0.3); margin-bottom: 20px;
+        }
+        .logo-box i { font-size: 2.5rem; color: white; }
+
+        .app-title { font-size: 1.6rem; font-weight: 800; color: var(--text-dark); margin-bottom: 5px; }
+        .app-title span { color: var(--primary-cyan); }
+        .app-subtitle { font-size: 0.85rem; color: var(--text-muted); font-weight: 500; margin-bottom: 40px; text-align: center; }
+
+        .form-group { width: 100%; margin-bottom: 15px; }
+        .form-label { display: block; font-size: 0.85rem; font-weight: 700; color: #4a5568; margin-bottom: 8px; text-align: left; }
+        
+        .input-wrapper { position: relative; width: 100%; }
+        .input-wrapper i { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #a0aec0; font-size: 1.1rem; }
+        .input-wrapper input {
+            width: 100%; padding: 16px 16px 16px 48px;
+            background: #ffffff; border: 1.5px solid var(--border-light); border-radius: 14px;
+            color: var(--text-dark); font-size: 0.95rem; font-weight: 600; outline: none; transition: all 0.3s ease;
+        }
+        .input-wrapper input::placeholder { color: #cbd5e1; font-weight: 500; }
+        .input-wrapper input:focus { border-color: var(--primary-cyan); box-shadow: 0 0 0 4px rgba(0, 180, 216, 0.1); }
+
+        #login-btn {
+            width: 100%; padding: 16px; border-radius: 14px; background: var(--primary-cyan); color: #fff;
+            border: none; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease;
+            margin-top: 15px; box-shadow: 0 8px 20px rgba(0, 180, 216, 0.3);
+        }
+        #login-btn:hover { background: var(--primary-hover); transform: translateY(-2px); }
+
+        /* =========================================
+           MAIN APP CONTAINER
+           ========================================= */
+        #main-app { display: none; flex-direction: column; min-height: 100vh; }
+
+        header { display: flex; justify-content: space-between; align-items: center; padding: 20px 25px; background: #ffffff; border-bottom: 1px solid var(--border-light); position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.02); }
+        .driver-info { display: flex; align-items: center; gap: 12px; }
+        .driver-avatar { width: 45px; height: 45px; background: #f1f5f9; border-radius: 50%; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 2px solid var(--border-light); }
+        .driver-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .driver-details { display: flex; flex-direction: column; }
+        .driver-details h2 { font-size: 1.05rem; font-weight: 800; color: var(--text-dark); margin-bottom: 2px;}
+        .driver-plate { font-size: 0.8rem; font-weight: 700; color: var(--primary-cyan); }
+        .driver-route { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+        
+        .status-badge { background: #e0f2fe; color: var(--primary-cyan); padding: 6px 12px; border-radius: 12px; font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(0,180,216,0.1); }
+
+        main { flex: 1; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        
+        .card { background: var(--bg-card); padding: 20px; border-radius: 20px; border: 1px solid var(--border-light); display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .card-header h3 { font-size: 1.05rem; color: var(--text-dark); font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .card-header h3 i { color: var(--primary-cyan); }
+
+        .tab-content { display: none; flex-direction: column; gap: 15px; animation: fadeInUp 0.4s ease forwards; }
+        .tab-content.active { display: flex; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* STATUS ESP32 & ANIMASI LOADING */
+        .esp-loading-ui { width: 100%; padding: 35px 20px; border-radius: 16px; background: #f8fafc; border: 2px dashed #cbd5e1; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+        .esp-loading-ui i { font-size: 2.2rem; color: var(--primary-cyan); }
+        .esp-loading-ui span { font-size: 0.9rem; font-weight: 700; color: #64748b; }
+        
+        .status-box { width: 100%; padding: 30px 20px; border-radius: 16px; text-align: center; background: #f8fafc; border: 2px solid #e2e8f0; transition: all 0.3s ease; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
+        .status-box.active { border-color: var(--accent-green); background: #f0fdf4; }
+        .status-box.warning { border-color: var(--accent-yellow); background: #fffbeb; }
+        .status-box.danger { border-color: var(--accent-red); background: #fef2f2; animation: pulseRed 1.5s infinite; }
+        @keyframes pulseRed { 0% { box-shadow: 0 0 0 0 rgba(239, 35, 60, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(239, 35, 60, 0); } 100% { box-shadow: 0 0 0 0 rgba(239, 35, 60, 0); } }
+
+        .state-display { font-size: 1.8rem; font-weight: 800; color: #cbd5e1; text-transform: uppercase; transition: color 0.3s; }
+        .status-box.active .state-display { color: var(--accent-green); }
+        .status-box.warning .state-display { color: var(--accent-yellow); }
+        .status-box.danger .state-display { color: var(--accent-red); }
+        .state-subtext { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 15px; justify-content: center; }
+        .btn-outline { padding: 12px 20px; border-radius: 12px; background: transparent; color: #64748b; border: 2px solid #cbd5e1; font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; }
+        .btn-outline:active { background: #f1f5f9; }
+        .btn-solid { padding: 12px 20px; border-radius: 12px; background: var(--primary-cyan); color: white; border: 2px solid var(--primary-cyan); font-weight: 700; cursor: pointer; font-size: 0.85rem; transition: all 0.2s; box-shadow: 0 4px 10px rgba(0, 180, 216, 0.2); }
+        .btn-solid:active { transform: scale(0.95); }
+
+        /* KONTINER LIST DEMAND */
+        #demand-list-container { max-height: 250px; overflow-y: auto; padding-right: 5px; }
+        #demand-list-container::-webkit-scrollbar { width: 6px; }
+        #demand-list-container::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 10px; }
+        #demand-list-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        .demand-item { display: flex; justify-content: space-between; align-items: center; background: #f8fafc; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--border-light); margin-bottom: 10px; transition: all 0.3s ease; }
+        .hub-name { font-weight: 600; color: #475569; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;}
+        .passenger-count { background: #f1f5f9; color: #64748b; padding: 6px 12px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; transition: all 0.3s ease; }
+        .passenger-count.high { background: #fef2f2; color: var(--accent-red); border: 1px solid #fecdd3; animation: pulseSoft 2s infinite; }
+        @keyframes pulseSoft { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* MAPS DINAMIS & SEARCH BAR */
+        .map-wrapper { width: 100%; height: 350px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border-light); margin-bottom: 10px; z-index: 1; }
+        #live-map { width: 100%; height: 100%; background: #e2e8f0; }
+        
+        .virtual-hub-marker { background: #ffffff; border: 2px solid var(--primary-cyan); color: var(--primary-cyan); border-radius: 20px; padding: 6px 12px; font-weight: 800; font-size: 0.85rem; text-align: center; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: all 0.3s ease; display:flex; align-items:center; gap:5px; cursor: pointer; }
+        .virtual-hub-marker.high-demand { background: var(--accent-red); border-color: var(--accent-red); color: white; animation: bounce 1s infinite alternate; box-shadow: 0 4px 15px rgba(239, 35, 60, 0.4); z-index: 999 !important; }
+        @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-5px); } }
+        
+        .driver-map-marker { background:var(--primary-cyan); color:white; width:35px; height:35px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:3px solid white; box-shadow:0 4px 15px rgba(0,0,0,0.3); font-size: 14px; z-index: 1000 !important; transition: all 0.1s ease; }
+        .leaflet-routing-container { display: none !important; }
+
+        .search-container { display: flex; width: 100%; position: relative; margin-bottom: 15px; }
+        .search-container input { width: 100%; padding: 14px 45px 14px 15px; border-radius: 12px; border: 1.5px solid var(--border-light); font-size: 0.9rem; font-weight: 600; color: var(--text-dark); outline: none; transition: 0.3s; }
+        .search-container input:focus { border-color: var(--primary-cyan); }
+        .search-container button { position: absolute; right: 10px; top: 12px; background: none; border: none; color: var(--primary-cyan); font-size: 1.2rem; cursor: pointer; transition: 0.2s; }
+        .search-container button:hover { transform: scale(1.1); }
+
+        /* UI PENGATURAN (PROFIL REALISTIS) */
+        .profile-header-card { display: flex; flex-direction: column; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--border-light); margin-bottom: 15px; }
+        .profile-header-card img { width: 85px; height: 85px; border-radius: 50%; border: 4px solid var(--primary-cyan); box-shadow: 0 5px 15px rgba(0,180,216,0.2); margin-bottom: 12px; }
+        .profile-header-card h2 { font-size: 1.2rem; font-weight: 800; color: var(--text-dark); margin-bottom: 3px; }
+        .profile-header-card p { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; display: flex; align-items: center; gap: 5px; }
+        
+        .settings-menu { display: flex; flex-direction: column; gap: 10px; margin-bottom: 25px; }
+        .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 16px; background: #f8fafc; border-radius: 14px; border: 1px solid var(--border-light); cursor: pointer; transition: all 0.2s ease; }
+        .setting-item:active { background: #f1f5f9; transform: scale(0.98); }
+        .setting-item .left-content { display: flex; align-items: center; gap: 15px; font-weight: 700; color: var(--text-dark); font-size: 0.9rem; }
+        .setting-item .left-content i { width: 20px; font-size: 1.1rem; color: var(--primary-cyan); text-align: center; }
+        .setting-item .fa-chevron-right { color: #cbd5e1; font-size: 0.85rem; }
+
+        .btn-danger-logout { width: 100%; padding: 16px; border-radius: 14px; background: #fff1f2; color: var(--accent-red); border: 2px solid #fecdd3; font-size: 1rem; font-weight: 800; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-danger-logout:active { transform: scale(0.96); background: #fecdd3; }
+
+        /* BOTTOM NAVIGATION */
+        .bottom-nav { display: flex; justify-content: space-around; padding: 12px 10px 20px; background: #ffffff; border-top: 1px solid var(--border-light); position: sticky; bottom: 0; z-index: 1000; box-shadow: 0 -4px 15px rgba(0,0,0,0.03); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #cbd5e1; text-decoration: none; font-size: 0.75rem; font-weight: 700; cursor: pointer; transition: all 0.3s;}
+        .nav-item.active { color: var(--primary-cyan); }
+        .nav-item i { font-size: 1.4rem; transition: transform 0.2s; }
+        .nav-item.active i { transform: scale(1.1); }
+
+        /* TOAST NOTIFIKASI */
+        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 10001; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px; pointer-events: none; }
+        .toast-notification { background: white; border-left: 6px solid var(--accent-red); padding: 15px; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 15px; animation: slideDown 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; pointer-events: auto; border-top: 1px solid var(--border-light); border-right: 1px solid var(--border-light); border-bottom: 1px solid var(--border-light); }
+        .toast-icon { width: 45px; height: 45px; background: #fef2f2; color: var(--accent-red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+        .toast-content { flex: 1; }
+        .toast-content h4 { font-size: 0.95rem; font-weight: 800; color: var(--text-dark); margin-bottom: 4px; }
+        .toast-content p { font-size: 0.8rem; color: #475569; font-weight: 600; line-height: 1.3; }
+        
+        /* =========================================
+           TAMBAHAN: MODAL VIDEO CCTV & SOS
+           ========================================= */
+        .video-modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(30, 41, 59, 0.85); backdrop-filter: blur(5px);
+            z-index: 10005; display: none; align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s ease; padding: 20px;
+        }
+        .video-modal-overlay.show { opacity: 1; display: flex; }
+        
+        .video-modal-box {
+            background: var(--bg-card); width: 100%; max-width: 450px;
+            border-radius: 20px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .video-modal-overlay.show .video-modal-box { transform: scale(1); }
+        
+        .video-modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 20px; background: #f8fafc; border-bottom: 1px solid var(--border-light);
+        }
+        .video-modal-header h3 { font-size: 1rem; color: var(--text-dark); font-weight: 800; }
+        .btn-close-modal {
+            background: #f1f5f9; border: none; width: 32px; height: 32px;
+            border-radius: 50%; color: var(--text-muted); cursor: pointer; transition: 0.2s;
+        }
+        .btn-close-modal:active { background: #e2e8f0; color: var(--accent-red); }
+        
+        .video-player-container {
+            width: 100%; aspect-ratio: 16/9; background: #000;
+            position: relative; display: flex; justify-content: center; align-items: center;
+        }
+        #video-loading {
+            position: absolute; color: white; display: flex; flex-direction: column;
+            align-items: center; gap: 10px; font-size: 0.85rem; font-weight: 600;
+        }
+        #video-loading i { font-size: 2rem; color: var(--primary-cyan); }
+        
+        #modal-video-element { width: 100%; height: 100%; object-fit: cover; display: none; }
+        #modal-iframe-element { width: 100%; height: 100%; border: none; display: none; }
+        
+        .video-modal-footer { padding: 15px 20px; background: #ffffff; text-align: center; }
+        .video-modal-footer p { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-40px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOutToast { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-20px); } }
+
+        /* =========================================
+           TAMBAHAN FITUR: TOMBOL DARURAT (SOS)
+           ========================================= */
+        .sos-btn {
+            position: fixed; bottom: 85px; right: 20px; width: 55px; height: 55px;
+            background: var(--accent-red); color: white; border-radius: 50%;
+            display: none; 
+            justify-content: center; align-items: center; font-size: 1.5rem;
+            box-shadow: 0 8px 20px rgba(239, 35, 60, 0.4); cursor: pointer;
+            z-index: 999; transition: all 0.2s ease;
+        }
+        .sos-btn:active { transform: scale(0.9); }
+        .btn-sos-option {
+            width: 100%; padding: 14px; margin-bottom: 10px; border-radius: 12px;
+            border: 2px solid var(--border-light); background: #f8fafc; font-weight: 700;
+            cursor: pointer; transition: all 0.2s ease; color: var(--text-dark); 
+            display: flex; align-items: center; gap: 10px;
+        }
+        .btn-sos-option:active { transform: scale(0.98); background: #fecdd3; border-color: var(--accent-red); }
+        .btn-sos-option i { font-size: 1.2rem; color: var(--accent-red); width: 25px; }
+
+    </style>
+</head>
+<body>
+
+    <div id="toast-container"></div>
+
+    <div class="sos-btn" id="sos-btn" onclick="openSOSModal()">
+        <i class="fa-solid fa-triangle-exclamation fa-fade"></i>
+    </div>
+
+    <div class="video-modal-overlay" id="sos-modal">
+        <div class="video-modal-box">
+            <div class="video-modal-header" style="background: #fff1f2; border-bottom-color: #fecdd3;">
+                <h3 style="color: var(--accent-red);"><i class="fa-solid fa-bell"></i> Lapor Darurat (SOS)</h3>
+                <button class="btn-close-modal" onclick="closeSOSModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div style="padding: 20px; text-align: left;">
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 15px; font-weight: 600; text-align: center;">Apa kendala yang sedang Anda alami?</p>
+                <button class="btn-sos-option" onclick="submitSOS('Macet Total')"><i class="fa-solid fa-car-burst"></i> Jalanan Macet / Dialihkan</button>
+                <button class="btn-sos-option" onclick="submitSOS('Kendaraan Mogok')"><i class="fa-solid fa-screwdriver-wrench"></i> Kendaraan Mogok / Rusak</button>
+                <button class="btn-sos-option" onclick="submitSOS('Kecelakaan Medis')"><i class="fa-solid fa-truck-medical"></i> Kecelakaan / Medis Darurat</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="video-modal-overlay" id="video-modal">
+        <div class="video-modal-box">
+            <div class="video-modal-header">
+                <h3 id="video-modal-title"><i class="fa-solid fa-video" style="color: var(--primary-cyan);"></i> Live CCTV</h3>
+                <button class="btn-close-modal" onclick="closeVideoModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="video-player-container">
+                <div id="video-loading">
+                    <i class="fa-solid fa-circle-notch fa-spin"></i>
+                    Menyambungkan CCTV...
+                </div>
+                <video id="modal-video-element" playsinline autoplay muted></video>
+                <iframe id="modal-iframe-element" src="" allowfullscreen></iframe>
+            </div>
+            <div class="video-modal-footer">
+                <p><i class="fa-solid fa-circle-info"></i> Tinjau situasi sebelum mendekati halte.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="login-screen">
+        <div class="login-container">
+            <div class="logo-box"><i class="fa-solid fa-layer-group"></i></div>
+            <h1 class="app-title">Smart Transit <span>Hub</span></h1>
+            <p class="app-subtitle">Real-time AI Demand Detection</p>
+            
+            <div class="form-group">
+                <label class="form-label">Nama Pengemudi</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-id-card"></i>
+                    <input type="text" id="driverName" placeholder="Masukkan Nama Anda" value="Budi Santoso">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Plat Nomor Kendaraan</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-car-side"></i>
+                    <input type="text" id="username" placeholder="F 1933 HO" value="F 1933 HO">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Password Sistem</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock" style="font-size: 1rem;"></i>
+                    <input type="password" id="password" placeholder="••••••••" value="password123">
+                </div>
+            </div>
+            
+            <button id="login-btn" onclick="processLogin()">Mulai Bertugas</button>
+        </div>
+    </div>
+
+    <div id="main-app">
+        <header>
+            <div class="driver-info">
+                <div class="driver-avatar">
+                    <img id="avatar-img-header" src="" alt="Avatar">
+                </div>
+                <div class="driver-details">
+                    <h2 id="display-name-header">Nama...</h2>
+                    <span class="driver-plate" id="display-plate-header">Plat...</span>
+                    <span class="driver-route">Koridor Bogor (Global)</span>
+                </div>
+            </div>
+            <div class="status-badge" id="gps-status"><i class="fa-solid fa-satellite-dish fa-beat" style="--fa-animation-duration: 2s;"></i> Online</div>
+        </header>
+
+        <main>
+            <div id="view-beranda" class="tab-content active">
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-users-viewfinder"></i> Live AI Demand (Orang)</h3>
+                        <span style="font-size: 0.75rem; background: #f1f5f9; color: #64748b; padding: 4px 8px; border-radius: 8px; font-weight: 700;">Update Real-time</span>
+                    </div>
+                    <div id="demand-list-container"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-microchip"></i> Status Sensor ESP32</h3>
+                        <span id="esp-badge-status" style="font-size: 0.75rem; background: #fffbeb; color: #f59e0b; padding: 4px 8px; border-radius: 8px; font-weight: 700;"><i class="fa-solid fa-wifi fa-fade"></i> Connecting</span>
+                    </div>
+                    
+                    <div id="esp-loading-section" class="esp-loading-ui">
+                        <i class="fa-solid fa-satellite-dish fa-beat"></i>
+                        <span>Menghubungkan ke Sensor ESP32...<br><small style="color: #94a3b8; font-weight: 500;">Mencari sinyal bluetooth/wifi</small></span>
+                    </div>
+
+                    <div id="esp-active-section" style="display: none; flex-direction: column; width: 100%;">
+                        <div class="status-box" id="status-box">
+                            <div class="state-display" id="state-display">BERHENTI</div>
+                            <div class="state-subtext" id="state-subtext">Menunggu pergerakan kendaraan...</div>
+                        </div>
+                        
+                        <div class="btn-group">
+                            <button onclick="simulateStop()" class="btn-outline"><i class="fa-solid fa-pause"></i> Rem</button>
+                            <button onclick="simulateMove()" class="btn-solid"><i class="fa-solid fa-play"></i> Gas</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-maps" class="tab-content">
+                <div class="card" style="padding: 15px;">
+                    <div class="card-header" style="margin-bottom: 10px;">
+                        <h3><i class="fa-solid fa-map-location-dot"></i> Radar Penumpang & Navigasi</h3>
+                    </div>
+                    
+                    <div class="search-container">
+                        <input type="text" id="search-dest" placeholder="Cari tujuan (Contoh: IPB Dramaga)">
+                        <button onclick="cariLokasiDanRute()">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
+
+                    <div class="map-wrapper">
+                        <div id="live-map"></div>
+                    </div>
+                    <p style="font-size: 0.75rem; color: var(--text-muted); text-align: center; font-weight: 600; margin-top:5px;"><i class="fa-solid fa-circle-info"></i> Ketuk jumlah penumpang pada peta untuk melihat CCTV halte.</p>
+                </div>
+            </div>
+
+            <div id="view-pengaturan" class="tab-content">
+                <div class="card" style="padding: 10px 20px 20px;">
+                    
+                    <div class="profile-header-card">
+                        <img id="avatar-img-profile" src="" alt="Avatar Profil">
+                        <h2 id="display-name-profile">Budi Santoso</h2>
+                        <p><i class="fa-solid fa-circle-check" style="color: var(--accent-green);"></i> <span id="display-plate-profile">F 1933 HO</span> - Terverifikasi</p>
+                    </div>
+
+                    <div class="settings-menu">
+                        <div class="setting-item">
+                            <div class="left-content"><i class="fa-solid fa-user"></i> Informasi Akun</div>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                        <div class="setting-item">
+                            <div class="left-content"><i class="fa-solid fa-clock-rotate-left"></i> Riwayat Perjalanan</div>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                        <div class="setting-item">
+                            <div class="left-content"><i class="fa-solid fa-bell"></i> Notifikasi & Suara</div>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                        <div class="setting-item">
+                            <div class="left-content"><i class="fa-solid fa-circle-question"></i> Bantuan & Kendala</div>
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </div>
+                    </div>
+
+                    <button class="btn-danger-logout" onclick="logout()">
+                        <i class="fa-solid fa-power-off"></i> Selesai Bertugas
+                    </button>
+                    
+                </div>
+            </div>
+        </main>
+
+        <nav class="bottom-nav">
+            <a class="nav-item active" onclick="switchTab('beranda', this)">
+                <i class="fa-solid fa-house"></i><span>Beranda</span>
+            </a>
+            <a class="nav-item" onclick="switchTab('maps', this)">
+                <i class="fa-solid fa-map-location-dot"></i><span>Radar</span>
+            </a>
+            <a class="nav-item" onclick="switchTab('pengaturan', this)">
+                <i class="fa-solid fa-circle-user"></i><span>Profil</span>
+            </a>
+        </nav>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+    
+    <script>
+        function showToastNotification(title, message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-notification';
+            toast.innerHTML = `
+                <div class="toast-icon"><i class="fa-solid fa-bell fa-shake"></i></div>
+                <div class="toast-content">
+                    <h4>${title}</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'fadeOutToast 0.4s forwards';
+                setTimeout(() => toast.remove(), 400);
+            }, 5000);
+        }
+
+        // =====================================
+        // TAMBAHAN FUNGSI JS: TOMBOL SOS 
+        // =====================================
+        function openSOSModal() {
+            const modal = document.getElementById('sos-modal');
+            modal.style.display = 'flex';
+            setTimeout(() => { modal.classList.add('show'); }, 10);
+        }
+
+        function closeSOSModal() {
+            const modal = document.getElementById('sos-modal');
+            modal.classList.remove('show');
+            setTimeout(() => { modal.style.display = 'none'; }, 300);
+        }
+
+        function submitSOS(tipeKendala) {
+            closeSOSModal();
+            showToastNotification("Darurat Terkirim!", `Laporan <b>${tipeKendala}</b> telah berhasil diteruskan ke Command Center.`);
+        }
+
+        // =====================================
+        // LOGIKA ESP32 ANIMASI CONNECTING
+        // =====================================
+        function connectESP32() {
+            const loadingUI = document.getElementById('esp-loading-section');
+            const activeUI = document.getElementById('esp-active-section');
+            const badgeUI = document.getElementById('esp-badge-status');
+            
+            // Set ke mode loading
+            loadingUI.style.display = 'flex';
+            activeUI.style.display = 'none';
+            badgeUI.innerHTML = '<i class="fa-solid fa-wifi fa-fade"></i> Connecting';
+            badgeUI.style.background = '#fffbeb'; badgeUI.style.color = '#f59e0b';
+            
+            // Simulasi loading 3 detik
+            setTimeout(() => {
+                loadingUI.style.display = 'none';
+                activeUI.style.display = 'flex';
+                badgeUI.innerHTML = '<i class="fa-solid fa-circle fa-fade"></i> Live';
+                badgeUI.style.background = '#fef2f2'; badgeUI.style.color = '#ef4444';
+            }, 3000);
+        }
+
+        function processLogin() {
+            const loginBtn = document.getElementById('login-btn');
+            const loginScreen = document.getElementById('login-screen');
+            const mainApp = document.getElementById('main-app');
+            
+            const driverNameInput = document.getElementById('driverName').value || "Driver Anonim";
+            const usernameInput = document.getElementById('username').value || "No-Plate";
+            
+            loginBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Menghubungkan Server...';
+            
+            setTimeout(() => {
+                // Update UI Header
+                document.getElementById('display-name-header').textContent = driverNameInput;
+                document.getElementById('display-plate-header').textContent = usernameInput;
+                
+                // Update UI Tab Profil
+                document.getElementById('display-name-profile').textContent = driverNameInput;
+                document.getElementById('display-plate-profile').textContent = usernameInput;
+                
+                // Set Avatar Gambar
+                const avatarUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(driverNameInput)}&background=00b4d8&color=fff&bold=true`;
+                document.getElementById('avatar-img-header').src = avatarUrl;
+                document.getElementById('avatar-img-profile').src = avatarUrl;
+
+                loginScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loginScreen.style.display = 'none'; 
+                    mainApp.style.display = 'flex';     
+                    initMap(); 
+                    connectESP32(); // Panggil animasi loading sensor
+
+                    // Tampilkan tombol SOS saat masuk dashboard
+                    document.getElementById('sos-btn').style.display = 'flex';
+                }, 500); 
+            }, 1000); 
+        }
+
+        function logout() {
+            document.getElementById('main-app').style.display = 'none';
+            const loginScreen = document.getElementById('login-screen');
+            const loginBtn = document.getElementById('login-btn');
+            
+            // Sembunyikan kembali tombol SOS
+            document.getElementById('sos-btn').style.display = 'none';
+
+            loginBtn.innerHTML = 'Mulai Bertugas';
+            loginScreen.style.display = 'flex';
+            setTimeout(() => { loginScreen.style.opacity = '1'; }, 50);
+            
+            // Kembalikan ke tab awal
+            switchTab('beranda', document.querySelector('.bottom-nav .nav-item:first-child'));
+            
+            // Matikan semua fungsi Interval & State
+            isStopped = false;
+            clearInterval(timerInterval);
+            if(aiSimulationInterval) clearInterval(aiSimulationInterval);
+            seconds = 0;
+            document.getElementById('status-box').className = 'status-box';
+            document.getElementById('state-display').textContent = 'BERHENTI';
+            document.getElementById('state-display').style.color = '#cbd5e1';
+            document.getElementById('state-subtext').textContent = 'Menunggu pergerakan kendaraan...';
+        }
+
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            element.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById('view-' + tabId).classList.add('active');
+            if(tabId === 'maps' && mapObj) { setTimeout(() => { mapObj.invalidateSize(); }, 100); }
+        }
+
+        // =====================================
+        // LOGIKA TOMBOL REM/GAS ESP32
+        // =====================================
+        let timerInterval;
+        let seconds = 0;
+        let isStopped = false;
+        const stateDisplay = document.getElementById('state-display');
+        const stateSubtext = document.getElementById('state-subtext');
+        const statusBox = document.getElementById('status-box');
+
+        function updateDisplay() {
+            if (seconds >= 20) {
+                statusBox.className = 'status-box danger';
+                stateDisplay.textContent = "PELANGGARAN!";
+                stateSubtext.textContent = "Batas waktu habis. Pelanggaran direkam.";
+            } else if (seconds >= 10) {
+                statusBox.className = 'status-box warning';
+                stateDisplay.textContent = "TOLERANSI WAKTU";
+                stateSubtext.textContent = "Segera jalankan kendaraan.";
+            } else if (seconds > 0) {
+                statusBox.className = 'status-box';
+                stateDisplay.style.color = '#cbd5e1';
+                stateDisplay.textContent = "BERHENTI";
+                stateSubtext.textContent = "Waktu dihitung di layar OLED ESP32...";
+            }
+        }
+
+        function simulateStop() {
+            if (isStopped) return;
+            isStopped = true;
+            statusBox.className = 'status-box';
+            stateDisplay.style.color = '#cbd5e1';
+            stateDisplay.textContent = "BERHENTI";
+            stateSubtext.textContent = "Waktu dihitung di layar OLED ESP32...";
+            timerInterval = setInterval(() => { seconds++; updateDisplay(); }, 1000);
+        }
+
+        function simulateMove() {
+            isStopped = false;
+            clearInterval(timerInterval);
+            seconds = 0;
+            statusBox.className = 'status-box active';
+            stateDisplay.style.color = '';
+            stateDisplay.textContent = "SEDANG BERJALAN";
+            stateSubtext.textContent = "Perjalanan lancar terdeteksi.";
+        }
+
+        // =====================================
+        // LOGIKA MODAL CCTV
+        // =====================================
+        let hlsPlayerInstance = null;
+
+        function openVideoModal(hub) {
+            const modal = document.getElementById('video-modal');
+            modal.style.display = 'flex';
+            // Slight delay to allow CSS transition
+            setTimeout(() => { modal.classList.add('show'); }, 10);
+            
+            document.getElementById('video-modal-title').innerHTML = `<i class="fa-solid fa-video" style="color: var(--primary-cyan);"></i> CCTV: ${hub.name}`;
+            document.getElementById('video-loading').style.display = 'flex';
+            
+            const vid = document.getElementById('modal-video-element');
+            const ifr = document.getElementById('modal-iframe-element');
+            vid.style.display = 'none';
+            ifr.style.display = 'none';
+
+            if (hub.type === 'iframe') {
+                ifr.src = hub.url;
+                ifr.style.display = 'block';
+                document.getElementById('video-loading').style.display = 'none';
+            } else {
+                vid.style.display = 'block';
+                if (Hls.isSupported()) {
+                    hlsPlayerInstance = new Hls();
+                    hlsPlayerInstance.loadSource(hub.url);
+                    hlsPlayerInstance.attachMedia(vid);
+                    hlsPlayerInstance.on(Hls.Events.MANIFEST_PARSED, () => {
+                        document.getElementById('video-loading').style.display = 'none';
+                        vid.play();
+                    });
+                } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
+                    vid.src = hub.url;
+                    vid.addEventListener('loadedmetadata', () => {
+                        document.getElementById('video-loading').style.display = 'none';
+                        vid.play();
+                    });
+                }
+            }
+        }
+
+        function closeVideoModal() {
+            const modal = document.getElementById('video-modal');
+            modal.classList.remove('show');
+            setTimeout(() => { modal.style.display = 'none'; }, 300); // Wait for transition
+            
+            const vid = document.getElementById('modal-video-element');
+            const ifr = document.getElementById('modal-iframe-element');
+            
+            if (hlsPlayerInstance) { 
+                hlsPlayerInstance.destroy(); 
+                hlsPlayerInstance = null; 
+            }
+            vid.pause();
+            vid.removeAttribute('src');
+            vid.load();
+            ifr.src = '';
+        }
+
+        // =====================================
+        // MAPS LEAFLET (BOGOR GLOBAL)
+        // =====================================
+        let mapObj; 
+        let aiSimulationInterval;
+        let rutePencarianControl = null; // Variabel penampung rute pencarian
+        
+        const routeWaypoints = [
+            L.latLng(-6.5511711, 106.7275268), L.latLng(-6.5534844, 106.7291572),
+            L.latLng(-6.5521288, 106.7327212), L.latLng(-6.5550812, 106.7345468),
+            L.latLng(-6.5580953, 106.7352831), L.latLng(-6.5588008, 106.7352596),
+            L.latLng(-6.5586392, 106.7327755), L.latLng(-6.5593937, 106.7315866)
+        ];
+
+        let driverGpsLat = routeWaypoints[0].lat; 
+        let driverGpsLng = routeWaypoints[0].lng;
+        let currentWpIndex = 0;
+        let markerDriverLayer;
+
+        // DATA DIPERBARUI DENGAN LINK CCTV DARI COMMAND CENTER
+        let virtualHubs = [
+            { id: "cctv-tugu", name: "Tugu Kujang", lat: -6.601442, lng: 106.805077, demand: Math.floor(Math.random()*8), lastNotify: 0, url: "https://restreamer2.kotabogor.go.id/memfs/5a5cf878-9d9b-4400-a73a-27a5b24a6ec4.m3u8", type: 'hls' },
+            { id: "cctv-dramaga", name: "Simpang Dramaga", lat: -6.572201, lng: 106.749612, demand: Math.floor(Math.random()*12), lastNotify: 0, url: "https://restreamer4.kotabogor.go.id/memfs/51e9eed5-4b9a-4d45-bd04-8e3fc7485a67.m3u8", type: 'hls' },
+            { id: "cctv-pasar", name: "Pasar Bogor", lat: -6.605363, lng: 106.800234, demand: Math.floor(Math.random()*15), lastNotify: 0, url: "https://restreamer2.kotabogor.go.id/memfs/b43066d4-b1e4-4e90-8e17-86c15a9a944e.m3u8", type: 'hls' },
+            { id: "cctv-yasmin", name: "Simpang Yasmin 2", lat: -6.556048, lng: 106.778449, demand: Math.floor(Math.random()*5), lastNotify: 0, url: "https://restreamer5.kotabogor.go.id/memfs/fa74138a-dd7e-4f10-8174-69475584073d.m3u8", type: 'hls' },
+            { id: "cctv-muslihat", name: "Kapten Muslihat", lat: -6.596667, lng: 106.793512, demand: Math.floor(Math.random()*20), lastNotify: 0, url: "https://restreamer2.kotabogor.go.id/memfs/3ec6eaf2-4da1-4adb-8c15-0251e69121d6.m3u8", type: 'hls' },
+            { id: "cctv-alun", name: "Alun-Alun Bogor", lat: -6.596050, lng: 106.791193, demand: Math.floor(Math.random()*18), lastNotify: 0, url: "https://restreamer2.kotabogor.go.id/memfs/c07c1926-288c-46e4-a19c-9f51022edc5d.m3u8", type: 'hls' },
+            { id: "cctv-juanda", name: "Sempur", lat: -6.593027, lng: 106.797303, demand: Math.floor(Math.random()*10), lastNotify: 0, url: "https://restreamer2.kotabogor.go.id/memfs/2942b8fd-1f48-4c2c-b368-d0df0526367c.m3u8", type: 'hls' },
+            { id: "hub-ipb", name: "KCP IPB (Bara)", lat: -6.5593937, lng: 106.7315866, demand: 14, lastNotify: 0, url: "https://jumpshare.com/embed/irSZ3FqBBizh1GaIz9Yi", type: 'iframe' },
+            { id: "hub-babakan", name: "SDN Babakan", lat: -6.5550812, lng: 106.7345468, demand: 2, lastNotify: 0, url: "https://jumpshare.com/embed/irSZ3FqBBizh1GaIz9Yi", type: 'iframe' }
+        ];
+        
+        let mapMarkersObj = {};
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3; 
+            const p1 = lat1 * Math.PI/180;
+            const p2 = lat2 * Math.PI/180;
+            const deltaP = (lat2-lat1) * Math.PI/180;
+            const deltaLon = (lon2-lon1) * Math.PI/180;
+            const a = Math.sin(deltaP/2) * Math.sin(deltaP/2) + Math.cos(p1) * Math.cos(p2) * Math.sin(deltaLon/2) * Math.sin(deltaLon/2);
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+        }
+
+        function renderBerandaDemandList() {
+            const container = document.getElementById('demand-list-container');
+            container.innerHTML = '';
+            let sortedHubs = [...virtualHubs].sort((a, b) => b.demand - a.demand);
+
+            sortedHubs.forEach(hub => {
+                const isHigh = hub.demand >= 5;
+                const html = `
+                    <div class="demand-item" onclick="openVideoModal(${JSON.stringify(hub).replace(/"/g, '&quot;')})" style="cursor:pointer;">
+                        <span class="hub-name">
+                            <i class="fa-solid fa-location-dot" style="color: ${isHigh ? 'var(--accent-red)' : '#cbd5e1'};"></i> 
+                            ${hub.name}
+                        </span>
+                        <div class="passenger-count ${isHigh ? 'high' : ''}"><i class="fa-solid fa-person"></i> ${hub.demand} Orang</div>
+                    </div>
+                `;
+                container.innerHTML += html;
+            });
+        }
+
+        // =====================================
+        // TAMBAHAN FUNGSI: PENCARIAN & ROUTING LOKASI
+        // =====================================
+        async function cariLokasiDanRute() {
+            const query = document.getElementById('search-dest').value;
+            if (!query) {
+                showToastNotification("Peringatan", "Masukkan nama lokasi tujuan terlebih dahulu!");
+                return;
+            }
+
+            showToastNotification("Mencari...", `Mencari rute terbaik ke ${query}`);
+
+            try {
+                // 1. Dapatkan koordinat dari teks (Geocoding API Nominatim OSM)
+                const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=1`);
+                const data = await response.json();
+
+                if (data.length === 0) {
+                    showToastNotification("Gagal", "Lokasi tidak ditemukan. Coba kata kunci lain.");
+                    return;
+                }
+
+                const destLat = parseFloat(data[0].lat);
+                const destLng = parseFloat(data[0].lon);
+
+                // 2. Set Titik awal dari GPS Driver saat ini
+                const startLat = driverGpsLat;
+                const startLng = driverGpsLng;
+
+                // 3. Bersihkan rute yang digambar sebelumnya (jika ada)
+                if (rutePencarianControl) {
+                    mapObj.removeControl(rutePencarianControl);
+                }
+
+                // 4. Gambar Rute Baru
+                rutePencarianControl = L.Routing.control({
+                    waypoints: [
+                        L.latLng(startLat, startLng),
+                        L.latLng(destLat, destLng)
+                    ],
+                    routeWhileDragging: false,
+                    addWaypoints: false,
+                    show: false, // Sembunyikan panel instruksi teks 
+                    lineOptions: { styles: [{ color: '#ef233c', opacity: 0.8, weight: 6 }] },
+                    createMarker: function(i, wp, nWps) {
+                        // Marker Tujuan (Bendera Merah)
+                        if (i === nWps - 1) { 
+                            return L.marker(wp.latLng, {
+                                icon: L.divIcon({ html: `<div style="background:var(--accent-red); color:white; width:25px; height:25px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid white; box-shadow:0 4px 10px rgba(0,0,0,0.3); font-size: 12px;"><i class="fa-solid fa-location-dot"></i></div>`, className: ''})
+                            }).bindPopup(`<b>${query}</b>`);
+                        }
+                        // Marker Awal tidak dibuat karena sudah ada marker "bus" milik driver
+                        return null; 
+                    }
+                }).addTo(mapObj);
+
+                // Pusatkan layar peta agar menampilkan seluruh rute
+                const bounds = L.latLngBounds([startLat, startLng], [destLat, destLng]);
+                mapObj.fitBounds(bounds, { padding: [30, 30] });
+                
+                showToastNotification("Rute Ditemukan", `Jalur menuju ${query} berhasil dibuat.`);
+
+            } catch (error) {
+                console.error(error);
+                showToastNotification("Error", "Gagal menghubungi server pemetaan.");
+            }
+        }
+
+        function initMap() {
+            if (mapObj) return; 
+
+            mapObj = L.map('live-map').setView([-6.5944, 106.7892], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© Zae Labs' }).addTo(mapObj);
+
+            // Garis rute utama yang statis (disembunyikan)
+            L.Routing.control({
+                waypoints: routeWaypoints,
+                lineOptions: { styles: [{ color: '#00b4d8', opacity: 0.8, weight: 6 }] },
+                show: false, addWaypoints: false, routeWhileDragging: false, fitSelectedRoutes: false,
+                createMarker: function() { return null; } 
+            }).addTo(mapObj);
+
+            let allLatLngs = [];
+
+            virtualHubs.forEach(hub => {
+                const isHigh = hub.demand >= 5;
+                const customClass = isHigh ? 'virtual-hub-marker high-demand' : 'virtual-hub-marker';
+                const iconHtml = `<div class="${customClass}"><i class="fa-solid fa-person"></i> ${hub.demand}</div>`;
+                const customIcon = L.divIcon({ html: iconHtml, className: '', iconSize: [50, 30], iconAnchor: [25, 15] });
+                
+                // MENGGANTI BIND POPUP DENGAN FUNGSI MODAL CCTV
+                let marker = L.marker([hub.lat, hub.lng], { icon: customIcon }).addTo(mapObj);
+                marker.on('click', () => openVideoModal(hub));
+                
+                mapMarkersObj[hub.id] = marker;
+                allLatLngs.push([hub.lat, hub.lng]);
+            });
+
+            const bounds = L.latLngBounds(allLatLngs);
+            mapObj.fitBounds(bounds, { padding: [30, 30] });
+
+            markerDriverLayer = L.marker([driverGpsLat, driverGpsLng], {
+                icon: L.divIcon({ html: `<div class="driver-map-marker"><i class="fa-solid fa-bus-simple"></i></div>`, className: ''})
+            }).addTo(mapObj).bindPopup("<b>Lokasi Anda</b>");
+
+            renderBerandaDemandList();
+
+            aiSimulationInterval = setInterval(() => {
+                virtualHubs.forEach(hub => {
+                    const randomVal = Math.floor(Math.random() * 5) - 2; 
+                    hub.demand = Math.max(0, hub.demand + randomVal);
+                    
+                    const isHigh = hub.demand >= 5;
+                    const customClass = isHigh ? 'virtual-hub-marker high-demand' : 'virtual-hub-marker';
+                    const iconHtml = `<div class="${customClass}"><i class="fa-solid fa-person"></i> ${hub.demand}</div>`;
+                    
+                    if(mapMarkersObj[hub.id]) {
+                        mapMarkersObj[hub.id].setIcon(L.divIcon({ html: iconHtml, className: '', iconSize: [50, 30], iconAnchor: [25, 15] }));
+                    }
+                });
+
+                renderBerandaDemandList();
+
+                if(!isStopped && currentWpIndex < routeWaypoints.length - 1) {
+                    const targetLat = routeWaypoints[currentWpIndex + 1].lat;
+                    const targetLng = routeWaypoints[currentWpIndex + 1].lng;
+                    
+                    driverGpsLat += (targetLat - driverGpsLat) * 0.15;
+                    driverGpsLng += (targetLng - driverGpsLng) * 0.15;
+                    markerDriverLayer.setLatLng([driverGpsLat, driverGpsLng]);
+
+                    if (Math.abs(targetLat - driverGpsLat) < 0.0005 && Math.abs(targetLng - driverGpsLng) < 0.0005) {
+                        currentWpIndex++;
+                    }
+                }
+
+                virtualHubs.forEach(hub => {
+                    const jarakMeter = calculateDistance(driverGpsLat, driverGpsLng, hub.lat, hub.lng);
+                    const WAKTU_SEKARANG = Date.now();
+                    
+                    if(jarakMeter <= 400 && hub.demand > 0) {
+                        if(WAKTU_SEKARANG - hub.lastNotify > 20000) {
+                            showToastNotification("Penumpang Di Depan!", `AI mendeteksi <b>${hub.demand} Orang</b> menunggu di <b>${hub.name}</b> berjarak ${Math.round(jarakMeter)}m. Siap berhenti.`);
+                            hub.lastNotify = WAKTU_SEKARANG;
+                        }
+                    }
+                });
+
+            }, 4000); 
+        }
+    </script>
+</body>
+</html>
+</textarea>
+
+    <script>
+        // Fungsi Load Frame (Aman, menulis ulang persis HTML yang ada di textarea)
+        // Parameter navIndex dipake buat nentuin urutan tab bawah yang mau dituju
+        function loadFrame(frameId, sourceId, targetTab, navIndex) {
+            const rawCode = document.getElementById(sourceId).value;
+            const iframe = document.getElementById(frameId);
+            const doc = iframe.contentWindow.document;
+
+            doc.open();
+            doc.write(rawCode);
+            doc.close();
+
+            // Jika bukan tab login, bypass sistem dan langsung lompat ke tab tujuan
+            if(targetTab !== 'login') {
+                iframe.onload = () => {
+                    const win = iframe.contentWindow;
+                    setTimeout(() => {
+                        // Skip layar Login secara paksa
+                        if(win.document.getElementById('login-screen')) {
+                            win.document.getElementById('login-screen').style.display = 'none';
+                            win.document.getElementById('main-app').style.display = 'flex';
+                            
+                            // Re-render JS logic supaya tampilannya gak error abis di-bypass
+                            if(win.map) win.map.invalidateSize();
+                            if(win.mapObj) win.mapObj.invalidateSize();
+                            if(typeof win.resetSemuaGrafik === 'function') win.resetSemuaGrafik();
+                            if(sourceId === 'code-driver') win.document.getElementById('sos-btn').style.display = 'flex';
+                        }
+                        
+                        // Pindah ke tab menu spesifik
+                        setTimeout(() => {
+                            const navItems = win.document.querySelectorAll('.nav-item');
+                            if(navIndex >= 0 && navItems.length > navIndex && typeof win.switchTab === 'function') {
+                                win.switchTab(targetTab, navItems[navIndex]);
+                            }
+                        }, 200);
+                    }, 500);
+                };
+            }
+        }
+
+        // Tembakkan fungsi ganti Partisi (Sembunyikan/Tampilkan layar Customer/Driver)
+        function switchMainTab(tabId) {
+            document.getElementById('view-customer').style.display = tabId === 'customer' ? 'flex' : 'none';
+            document.getElementById('view-driver').style.display = tabId === 'driver' ? 'flex' : 'none';
+            
+            document.getElementById('btn-cust').className = tabId === 'customer' ? 'tab-btn active cust' : 'tab-btn';
+            document.getElementById('btn-driver').className = tabId === 'driver' ? 'tab-btn active driver' : 'tab-btn';
+        }
+
+        // Eksekusi ketika HTML ini sudah dimuat penuh
+        window.onload = () => {
+            // SUNTIKKAN KE 5 HP DI PARTISI CUSTOMER / USER
+            // navIndex Customer: Beranda(0), Maps(1), Laporan(2), Pengaturan(3)
+            loadFrame('frame-c1', 'code-user', 'login', -1); 
+            loadFrame('frame-c2', 'code-user', 'beranda', 0); 
+            loadFrame('frame-c3', 'code-user', 'maps', 1);
+            loadFrame('frame-c4', 'code-user', 'laporan', 2); 
+            loadFrame('frame-c5', 'code-user', 'pengaturan', 3);
+
+            // SUNTIKKAN KE 4 HP DI PARTISI DRIVER
+            // navIndex Driver: Beranda(0), Maps(1), Pengaturan(2)
+            loadFrame('frame-d1', 'code-driver', 'login', -1); 
+            loadFrame('frame-d2', 'code-driver', 'beranda', 0); 
+            loadFrame('frame-d3', 'code-driver', 'maps', 1);
+            loadFrame('frame-d4', 'code-driver', 'pengaturan', 2);
+        };
+    </script>
+</body>
+</html>
